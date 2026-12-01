@@ -77,7 +77,7 @@ public class Tunables {
     public static int LAUNCHER_SPINUP_MAX_MS = 1500;
 
     /** Auto: how long the feed servos run. Must be long enough to empty every preload. */
-    public static int LAUNCHER_FEED_SERVO_DURATION_MS = 500;
+    public static int LAUNCHER_FEED_SERVO_DURATION_MS = 2000;
 
     /** "At speed" = each wheel within this fraction of its target (0.10 = 10%). */
     public static double LAUNCHER_SPEED_TOLERANCE = 0.07;
@@ -87,17 +87,19 @@ public class Tunables {
      * tuned number is the reliable choice. Starting estimate: ~80% of teleop's
      * full trigger (0.65 × 30 = 19.5 m/s). Tune with the Launcher Tuner OpMode.
      */
-    public static double AUTO_LAUNCH_SPEED = 10;
+    public static double AUTO_LAUNCH_SPEED = 9.0;
 
     /**
      * Aim auto shots with camera range + physics instead, when the Hive is in
      * view (falls back to AUTO_LAUNCH_SPEED when it isn't). Tune
      * LAUNCH_SPEED_SCALE before turning this on.
      */
-    public static boolean AUTO_SHOT_USE_CAMERA = false;
+    public static boolean AUTO_SHOT_USE_CAMERA = true;
 
     /** Physics correction (real ÷ predicted), from the Launcher Tuner. */
     public static double LAUNCH_SPEED_SCALE = 1.0;
+
+    public static double INTAKE_SPEED_CONTRIBUTION = 3.0;
 
 
     // ---- Dashboard drawing ----

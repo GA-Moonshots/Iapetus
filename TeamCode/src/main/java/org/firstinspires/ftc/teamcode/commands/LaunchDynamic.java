@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Iapetus;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.TagSighting;
 import org.firstinspires.ftc.teamcode.utils.Tunables;
@@ -38,6 +39,7 @@ public class LaunchDynamic extends LaunchAbstract {
         phase = Phase.AIMING;
         speedSource = "choosing";
         launcher.setFeeding(false);
+        intake.setIntakeSpeed(0);
         launcher.setLaunchSpeed(0);
         launcher.setMode(Launcher.Mode.AUTO);
     }
@@ -60,6 +62,7 @@ public class LaunchDynamic extends LaunchAbstract {
                 if (ms >= Tunables.LAUNCHER_FEED_SERVO_WAIT_MS
                         && (launcher.isAtSpeed() || ms >= Tunables.LAUNCHER_SPINUP_MAX_MS)) {
                     launcher.setFeeding(true);
+                    intake.setIntakeSpeed(-0.4);
                     phase = Phase.FEEDING;
                     phaseTimer.reset();
                 }
@@ -99,7 +102,7 @@ public class LaunchDynamic extends LaunchAbstract {
             double speed = physicsSpeed(hive.range()) * Tunables.LAUNCH_SPEED_SCALE;
             if (speed > 0) {
                 speedSource = String.format("camera, %.0f\" away", hive.range());
-                return speed;
+                return speed - Tunables.INTAKE_SPEED_CONTRIBUTION;
             }
         }
         speedSource = "no camera answer, AUTO_LAUNCH_SPEED";
