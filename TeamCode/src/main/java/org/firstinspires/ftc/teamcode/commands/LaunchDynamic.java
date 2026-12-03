@@ -2,11 +2,9 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Iapetus;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
-import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.TagSighting;
 import org.firstinspires.ftc.teamcode.utils.Tunables;
 
@@ -14,10 +12,10 @@ import org.firstinspires.ftc.teamcode.utils.Tunables;
  * Aim → spin up → feed → done. The phase timer is a field because execute()
  * runs every loop; a timer created inside it would restart every loop.
  *
- * Speed in auto: Tunables.AUTO_LAUNCH_SPEED (found with the Launcher Tuner),
- * or camera range + physics with AUTO_SHOT_USE_CAMERA on. In teleop it tries
- * the camera first. Either way it always takes the shot, falling back to
- * AUTO_LAUNCH_SPEED when the camera has no answer.
+ * Speed in auto: always Tunables.AUTO_LAUNCH_SPEED (found with the Launcher
+ * Tuner). In teleop it uses range + physics (camera range while
+ * SHOT_USE_CAMERA is on). Either way it always takes the shot, falling back
+ * to AUTO_LAUNCH_SPEED when there's no range.
  */
 public class LaunchDynamic extends LaunchAbstract {
 
@@ -31,6 +29,10 @@ public class LaunchDynamic extends LaunchAbstract {
 
     public LaunchDynamic(Iapetus robot, double timeoutSeconds) {
         super(robot, timeoutSeconds);
+        // Claim the intake too, or IntakeManual (its default command)
+        // overwrites the -0.4 feed on the next loop. Not in LaunchAbstract:
+        // LaunchManual runs all the time and would lock the intake out.
+        addRequirements(intake);
     }
 
     @Override
@@ -91,80 +93,36 @@ public class LaunchDynamic extends LaunchAbstract {
                 interrupted ? "INTERRUPTED" : (phase == Phase.DONE ? "Done" : "TIMED OUT in " + phase));
     }
 
-    /** m/s to launch at. Physics only if enabled and it has an answer; otherwise the tuned speed. */
+    /**
+     * m/s to launch at. Auto: always the tuned speed. Teleop: range + physics,
+     * with range from odometry or the camera (Tunables.SHOT_USE_CAMERA).
+     * No range, or no shot from that range: the tuned speed.
+     */
     private double chooseSpeed() {
         if (robot.mode == Iapetus.Mode.AUTONOMOUS) {
             speedSource = "AUTO_LAUNCH_SPEED";
             return Tunables.AUTO_LAUNCH_SPEED;
         }
-        if (!Tunables.SHOT_USE_CAMERA) {
-            double range;
 
-
+        String from;
+        double range;
+        if (Tunables.SHOT_USE_CAMERA) {
+            from = "camera";
+            TagSighting hive = robot.sensors.getOurTarget();
+            range = (hive == null) ? Double.NaN : hive.range();
+        } else {
+            from = "odometry";
+            range = launcher.distanceToTarget();
         }
-        TagSighting hive = robot.sensors.getOurTarget();
-        if (hive != null) {
-            double speed = physicsSpeed(hive.range()) * Tunables.LAUNCH_SPEED_SCALE;
+
+        if (!Double.isNaN(range)) {
+            double speed = Launcher.physicsSpeed(range) * Tunables.LAUNCH_SPEED_SCALE;
             if (speed > 0) {
-                speedSource = String.format("camera, %.0f\" away", hive.range());
+                speedSource = String.format("%s, %.0f\" away", from, range);
                 return speed - Tunables.INTAKE_SPEED_CONTRIBUTION;
             }
         }
-        speedSource = "no camera answer, AUTO_LAUNCH_SPEED";
+        speedSource = "no " + from + " range, AUTO_LAUNCH_SPEED";
         return Tunables.AUTO_LAUNCH_SPEED;
-    }
-
-    /**
-     * Launch speed (m/s) the projectile maths says reaches the Hive opening
-     * from {@code rangeInches} away, or 0 if no speed can at this angle.
-     * Uncorrected: multiply by Tunables.LAUNCH_SPEED_SCALE for the real wheel speed.
-     */
-    public static double physicsSpeed(double rangeInches) {
-        double xDistance = DistanceUnit.INCH.toMeters(rangeInches);
-        double yDistance = (Constants.HIVE_OPENING_ELEVATION - Constants.LAUNCHER_ELEVATION);
-
-        // Launch angle in radians (physics functions use radians)
-        double theta = Constants.SHOOTING_ANGLE;
-
-        // ────────────────────────────────────────────────────────────
-        // PROJECTILE MOTION FORMULA
-        // ────────────────────────────────────────────────────────────
-        //
-        // This is the rearranged projectile motion equation solving for v₀²:
-        //
-        //   v₀² = gx² / (2 * (x tan(θ) - y) * cos²(θ))
-        //
-        // Then:
-        //   v₀ = (x / cos(θ)) * √(g / (2 * (x tan(θ) - y)))
-        //
-        // The "inside" variable holds the expression under the square root:
-        //   inside = g / (2 * (x tan(θ) - y))
-        // And "outside" holds the rest:
-        //   outside = x / cos(θ)
-        //
-        // Then v₀ = (outside) * √(inside).
-
-        double tanTheta = Math.tan(theta);
-        double cosTheta = Math.cos(theta);
-
-        // Denominator: 2 * (x tan(θ) - y)
-        double denominator = 2 * (xDistance * tanTheta - yDistance);
-
-        // Inside = g / denominator:
-        double inside = Constants.GRAVITY / denominator;
-
-        // Outside = x / cos(θ):
-        double outside = xDistance / cosTheta;
-
-        // ────────────────────────────────────────────────────────────
-        // SAFETY CHECK
-        // ────────────────────────────────────────────────────────────
-
-        // If 'inside' is negative (or infinite), the target is unreachable at
-        // this distance — it would take an imaginary velocity. 0 = no shot.
-        if (inside < 0 || Double.isInfinite(inside)) return 0;
-
-        // v₀ = outside · √(inside), in m/s
-        return outside * Math.sqrt(inside);
     }
 }

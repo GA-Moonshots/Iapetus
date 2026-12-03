@@ -233,24 +233,9 @@ public class Constants {
     public static final int LIMELIGHT_POLL_HZ = 30;
     public static final int LIMELIGHT_APRILTAG_PIPELINE = 0;
 
-    /**
-     * ⚙ TUNE — where the camera sits on the robot.
-     *
-     * Measured from the robot's CENTRE at floor level, named exactly like the
-     * fields on the Limelight's robot-space settings, so copying them across
-     * is one-to-one. The camera does the maths with ITS copy; this is our
-     * version-controlled record, because a reflashed Limelight forgets.
-     *
-     * Wrong here (or on the camera) = every tag distance is off by the same
-     * amount. CameraCalibration measures it. The Limelight's settings are in
-     * metres: divide by 39.37.
-     */
-    public static final double CAMERA_FORWARD_INCHES = 6.0;
-    public static final double CAMERA_RIGHT_INCHES = 0.0;
-    public static final double CAMERA_UP_INCHES = 12.0;
-    public static final double CAMERA_YAW_DEGREES = 0.0;    // 0 = facing forward
-    public static final double CAMERA_PITCH_DEGREES = 0.0;  // + = tilted up
-    public static final double CAMERA_ROLL_DEGREES = 0.0;
+    // Camera mount offsets (forward, right, up, yaw, pitch, roll) are set on
+    // the Limelight's own settings page, not here: the camera does that math
+    // itself. A reflashed Limelight forgets them, so write them down first.
 
     /** Older than this and the reading describes where we used to be. */
     public static final long VISION_MAX_STALENESS_MS = 200;
@@ -277,6 +262,25 @@ public class Constants {
     public static final String RED_AUDIENCE_HIVE   = "RED AUDIENCE";    // tags 34-37
     public static final String BLUE_AUDIENCE_HIVE  = "BLUE AUDIENCE";   // tags 38-41
     public static final String BLUE_SCORING_HIVE   = "BLUE SCORING";    // tags 42-45
+
+    /**
+     * ⚙ MEASURE — the cell (basket) we shoot at for each target, on the floor
+     * plan, Pedro frame (inches, origin at a field corner; see
+     * docs/coordinates.md). Which end of the teeter-totter we shoot at depends
+     * on our half of the field (Sensors.getOurTargetName()). The Hives tip but
+     * never move, so odometry range aims here. The SDK has no field
+     * positions for Hive tags, so these come from the field drawing or a tape
+     * measure. NaN = not measured yet: odometry shots fall back to
+     * AUTO_LAUNCH_SPEED until it is.
+     */
+    public static final double RED_SCORING_HIVE_X   = Double.NaN;
+    public static final double RED_SCORING_HIVE_Y   = Double.NaN;
+    public static final double RED_AUDIENCE_HIVE_X  = Double.NaN;
+    public static final double RED_AUDIENCE_HIVE_Y  = Double.NaN;
+    public static final double BLUE_AUDIENCE_HIVE_X = Double.NaN;
+    public static final double BLUE_AUDIENCE_HIVE_Y = Double.NaN;
+    public static final double BLUE_SCORING_HIVE_X  = Double.NaN;
+    public static final double BLUE_SCORING_HIVE_Y  = Double.NaN;
 
     // ============================================================
     //                    IMPORTANT POSITIONS
@@ -332,7 +336,7 @@ public class Constants {
     public static final double LAUNCHER_ELEVATION = 0.27;
 
     /**
-     * Teleop trigger power → wheel surface speed: rad/s per unit of power, the
+     * Teleop trigger power → wheel surface speed: m/s per unit of power, the
      * unit Launcher uses. Measured: speed = 30.19 * power - 1.64.
      */
     public static final double LAUNCH_SPEED_PER_POWER = 30;

@@ -82,8 +82,8 @@ vanish.
    has it too). Distance is worked out from how big the tag looks, so a wrong size scales every
    distance by the same ratio. CameraCalibration says *"distance off by N%"* when this is the
    problem.
-4. **Robot-space camera position** entered on the camera (metres), copied from
-   `Constants.CAMERA_*`, which are named to match its fields.
+4. **Robot-space camera position** entered on the camera's settings page (metres). That page is
+   the only copy, and a reflash forgets it, so write the numbers down.
 
 Then run **Camera Calibration** with a tag at a measured spot. It reports the error and what the
 error usually means. Its settings are live on the Panels dashboard, so you move the tag, type where

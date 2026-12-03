@@ -149,8 +149,8 @@ public class FieldMap {
      * up, origin at the robot's centre on the floor. Pedro turns positive
      * toward the LEFT, so Y flips sign here, and nowhere else.
      *
-     * Only as good as the camera's mount position in its web UI (see
-     * Constants.CAMERA_*). ⚠ VERIFY with CameraCalibration: hold a tag to the
+     * Only as good as the camera's mount position in its web UI.
+     * ⚠ VERIFY with CameraCalibration: hold a tag to the
      * robot's left and "left" must come out positive.
      */
     public static double[] limelightTargetToRobot(Pose3D targetRobotSpace) {

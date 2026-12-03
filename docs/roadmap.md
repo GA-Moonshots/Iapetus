@@ -39,7 +39,7 @@ Game-specific uses (which targets, an arm that aims) belong in the season repo. 
 ## Needs the robot
 
 - [ ] Tag check in `CameraCalibration`: confirm "left" is positive to the robot's left (the Limelight's robot-space Y points right; we flip it)
-- [ ] Limelight pipeline: full 3D on, the game's tag size, robot-space position from `Constants.CAMERA_*`
+- [ ] Limelight pipeline: full 3D on, the game's tag size, robot-space position on the Limelight's settings page
 - [ ] Confirm the Panels Field tab and overlay on 1.0.12
 - [ ] Confirm `Tunables` live-edit round-trips from the dashboard
 - [ ] Re-check tag ids/sizes at kickoff — the game changes, the code shouldn't need to

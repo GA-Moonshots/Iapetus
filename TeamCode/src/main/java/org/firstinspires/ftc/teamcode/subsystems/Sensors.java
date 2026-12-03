@@ -134,10 +134,13 @@ public class Sensors extends SubsystemBase {
     public void periodic() {
         trackLoopTime();
         updateVision();
-        NormalizedRGBA color = colorSensor.getNormalizedColors();
-
         addTelemetry("═══ Health ═══", "");
-        addTelemetry("Color detected:", "%d", color.toColor());
+        if (colorSensor != null) {
+            NormalizedRGBA color = colorSensor.getNormalizedColors();
+            addTelemetry("Color detected:", "%d", color.toColor());
+        } else {
+            addTelemetry("Color detected:", "NO SENSOR (check config name)");
+        }
         addTelemetry("Match (s)", "%.0f", matchClock.seconds());
         addTelemetry("Loop (ms)", "%.1f  (worst %.1f)", loopMs, worstLoopMs);
 
@@ -480,14 +483,16 @@ public class Sensors extends SubsystemBase {
      * lately — always check.
      */
     public TagSighting getOurTarget() {
-        boolean lowerHalf = robot.drive.getPose().y() < 72;
-        String name;
-        if (robot.isRed) name = lowerHalf ? Constants.RED_AUDIENCE_HIVE : Constants.RED_SCORING_HIVE;
-        else             name = lowerHalf ? Constants.BLUE_AUDIENCE_HIVE : Constants.BLUE_SCORING_HIVE;
-        return target(name);
+        return target(getOurTargetName());
     }
 
+    /**
+     * Which Hive is ours right now, by name: our alliance's, on the half of
+     * the field we're in. Needs no camera, so odometry range uses it too.
+     */
     public String getOurTargetName() {
-        return null;
+        boolean lowerHalf = robot.drive.getPose().y() < 72;
+        if (robot.isRed) return lowerHalf ? Constants.RED_AUDIENCE_HIVE : Constants.RED_SCORING_HIVE;
+        else             return lowerHalf ? Constants.BLUE_AUDIENCE_HIVE : Constants.BLUE_SCORING_HIVE;
     }
 }

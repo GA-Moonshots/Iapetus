@@ -90,9 +90,9 @@ public class Tunables {
     public static double AUTO_LAUNCH_SPEED = 9.0;
 
     /**
-     * Aim auto shots with camera range + physics instead, when the Hive is in
-     * view (falls back to AUTO_LAUNCH_SPEED when it isn't). Tune
-     * LAUNCH_SPEED_SCALE before turning this on.
+     * Teleop range shots: true = range from the camera, false = range from
+     * odometry (not written yet). Auto always uses AUTO_LAUNCH_SPEED.
+     * Tune LAUNCH_SPEED_SCALE before relying on either.
      */
     public static boolean SHOT_USE_CAMERA = true;
 

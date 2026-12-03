@@ -9,7 +9,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys.Trigger;
 
 import org.firstinspires.ftc.teamcode.Iapetus;
 import org.firstinspires.ftc.teamcode.commands.Drive;
-import org.firstinspires.ftc.teamcode.commands.LaunchDynamic;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 
 /**
@@ -31,7 +30,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
  *
  * CAMERA SHOTS (optional): with the Hive in view, the LAUNCH_SPEED_SCALE line
  * corrects the physics so shots work from other distances. Check it at a
- * second distance before setting AUTO_SHOT_USE_CAMERA.
+ * second distance before trusting teleop's range shots.
  */
 @TeleOp(name = "Launcher Tuner", group = "Tuning")
 public class LauncherTuner extends CommandOpMode {
@@ -99,7 +98,7 @@ public class LauncherTuner extends CommandOpMode {
             robot.sensors.addTelemetry("Hive", "not in view (scale needs it)");
             return;
         }
-        double predicted = LaunchDynamic.physicsSpeed(hive.range());
+        double predicted = Launcher.physicsSpeed(hive.range());
         robot.sensors.addTelemetry("Hive", "%s, %.0f\" away, physics says %.2f m/s",
                 hive.name, hive.range(), predicted);
         if (predicted > 0) {

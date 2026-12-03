@@ -31,7 +31,7 @@ import org.firstinspires.ftc.teamcode.Iapetus;
  *
  *   Small (< ~1")               → calibrated. Go aim something.
  *   Same offset everywhere      → camera mount position is off. Fix it on the
- *                                 Limelight AND in Constants.CAMERA_*.
+ *                                 Limelight's settings page.
  *   Error grows with distance   → wrong tag size in the Limelight pipeline, or
  *                                 camera pitch is off (dUp growing too = pitch).
  *   "left" has the wrong sign   → fix FieldMap.limelightTargetToRobot(), and

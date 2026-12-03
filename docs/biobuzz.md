@@ -55,7 +55,7 @@ On top of the steps in [vision.md](vision.md#camera-setup):
 
 - **Tag size: 82.55 mm** (3.25"). Get this wrong and every Hive distance is scaled by the same
   ratio.
-- Full 3D on, robot-space position from `Constants.CAMERA_*`.
+- Full 3D on, robot-space position set on the Limelight's settings page.
 
 Check with **Camera Calibration**, editing its settings live on Panels. A Hive strip puts four tags
 in view at once, so either:
