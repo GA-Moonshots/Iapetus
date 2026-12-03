@@ -273,14 +273,10 @@ public class Constants {
      * measure. NaN = not measured yet: odometry shots fall back to
      * AUTO_LAUNCH_SPEED until it is.
      */
-    public static final double RED_SCORING_HIVE_X   = Double.NaN;
-    public static final double RED_SCORING_HIVE_Y   = Double.NaN;
-    public static final double RED_AUDIENCE_HIVE_X  = Double.NaN;
-    public static final double RED_AUDIENCE_HIVE_Y  = Double.NaN;
-    public static final double BLUE_AUDIENCE_HIVE_X = Double.NaN;
-    public static final double BLUE_AUDIENCE_HIVE_Y = Double.NaN;
-    public static final double BLUE_SCORING_HIVE_X  = Double.NaN;
-    public static final double BLUE_SCORING_HIVE_Y  = Double.NaN;
+    public static final double RED_HIVE_X       = 59.25;
+    public static final double BLUE_HIVE_X      = 84.75;
+    public static final double SCORING_HIVE_Y   = 84.0;
+    public static final double AUDIENCE_HIVE_Y  = 60.0;
 
     // ============================================================
     //                    IMPORTANT POSITIONS
@@ -328,7 +324,7 @@ public class Constants {
 
     public static final double GRAVITY = 9.81;   // m/s²
     public static final double SHOOTING_ANGLE = Math.toRadians(75);
-    public static final double HIVE_OPENING_ELEVATION = DistanceUnit.INCH.toMeters(55.0);
+    public static final double HIVE_OPENING_ELEVATION = DistanceUnit.INCH.toMeters(59.0);
     /**
      * ⚙ MEASURE: floor to where the ball leaves the launcher, in metres.
      * 27 cm — the old value was 10", so the 27 was centimetres.

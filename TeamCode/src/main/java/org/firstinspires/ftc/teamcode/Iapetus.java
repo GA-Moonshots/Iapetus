@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.commands.Drive;
+import org.firstinspires.ftc.teamcode.commands.DriveFaceOurHive;
 import org.firstinspires.ftc.teamcode.commands.DriveFaceTarget;
 import org.firstinspires.ftc.teamcode.commands.DriveToPose;
 import org.firstinspires.ftc.teamcode.commands.DriveToPoseByPoint;
@@ -186,7 +187,7 @@ public class Iapetus extends Robot {
 
         // X — turn to face our Hive on this half of the field (looked up on press).
         new GamepadButton(player1, GamepadKeys.Button.X)
-                .whenPressed(new DriveFaceTarget(this, 1.5, true));
+                .whenPressed(new DriveFaceOurHive(this, 1.5));
 
         // DPAD DOWN — 180° turn, for when a driver gets turned around.
         new GamepadButton(player1, GamepadKeys.Button.DPAD_DOWN)

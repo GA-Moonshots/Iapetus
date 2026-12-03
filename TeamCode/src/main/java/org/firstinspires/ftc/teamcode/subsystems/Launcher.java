@@ -204,6 +204,12 @@ public class Launcher extends SubsystemBase {
         return Math.hypot(hive[0] - here.x(), hive[1] - here.y());   // NaN in, NaN out
     }
 
+    public double bearingToTarget() {
+        double[] hive = hivePosition(robot.sensors.getOurTargetName());
+        Pose here = robot.drive.getPose();
+        return Math.atan2(hive[1] - here.y(), hive[0] - here.x());
+    }
+
     /**
      * Launch speed (m/s) the projectile maths says reaches the Hive opening
      * from {@code rangeInches} away, or 0 if no speed can at this angle.
@@ -261,13 +267,13 @@ public class Launcher extends SubsystemBase {
     /** A target cell's opening, {x, y} in the Pedro frame (inches), or null for an unknown name. */
     private static double[] hivePosition(String name) {
         if (Constants.RED_SCORING_HIVE.equals(name))
-            return new double[] { Constants.RED_SCORING_HIVE_X, Constants.RED_SCORING_HIVE_Y };
+            return new double[] { Constants.RED_HIVE_X, Constants.SCORING_HIVE_Y };
         if (Constants.RED_AUDIENCE_HIVE.equals(name))
-            return new double[] { Constants.RED_AUDIENCE_HIVE_X, Constants.RED_AUDIENCE_HIVE_Y };
+            return new double[] { Constants.RED_HIVE_X, Constants.AUDIENCE_HIVE_Y };
         if (Constants.BLUE_AUDIENCE_HIVE.equals(name))
-            return new double[] { Constants.BLUE_AUDIENCE_HIVE_X, Constants.BLUE_AUDIENCE_HIVE_Y };
+            return new double[] { Constants.BLUE_HIVE_X, Constants.AUDIENCE_HIVE_Y };
         if (Constants.BLUE_SCORING_HIVE.equals(name))
-            return new double[] { Constants.BLUE_SCORING_HIVE_X, Constants.BLUE_SCORING_HIVE_Y };
+            return new double[] { Constants.BLUE_HIVE_X, Constants.SCORING_HIVE_Y };
         return null;
     }
 
