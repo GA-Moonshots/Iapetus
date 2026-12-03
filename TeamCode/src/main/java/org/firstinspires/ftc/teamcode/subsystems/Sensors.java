@@ -4,8 +4,11 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
+import com.qualcomm.hardware.broadcom.BroadcomColorSensorImpl;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -67,6 +70,7 @@ public class Sensors extends SubsystemBase {
     // null means "no camera today", and that is a completely acceptable state.
     // Every call below is guarded. A vision failure that stops the robot is
     // worse than no vision at all.
+    private RevColorSensorV3 colorSensor = null;
     private Limelight3A limelight = null;
     private String visionVerdict = "starting up";
 
@@ -90,6 +94,7 @@ public class Sensors extends SubsystemBase {
         this.megaphone = PanelsTelemetry.INSTANCE.getTelemetry();
         this.fieldHasFixedTags = !FieldMap.localizationTags().isEmpty();
 
+        initColorSensor();
         initLimelight();
 
         // Add the rest of this year's sensors here — colour, distance, touch.
@@ -129,8 +134,10 @@ public class Sensors extends SubsystemBase {
     public void periodic() {
         trackLoopTime();
         updateVision();
+        NormalizedRGBA color = colorSensor.getNormalizedColors();
 
         addTelemetry("═══ Health ═══", "");
+        addTelemetry("Color detected:", "%.3f, %.3f, %.3f, .3f", color.red, color.green, color.blue, color.alpha);
         addTelemetry("Match (s)", "%.0f", matchClock.seconds());
         addTelemetry("Loop (ms)", "%.1f  (worst %.1f)", loopMs, worstLoopMs);
 
@@ -159,9 +166,14 @@ public class Sensors extends SubsystemBase {
         lastLoopNanos = now;
     }
 
+    public void initColorSensor() {
+        colorSensor = robot.hardwareMap.get(RevColorSensorV3.class, Constants.COLOR_SENSOR_NAME);
+        colorSensor.initialize();
+    }
     // ============================================================
     //                     VISION / APRILTAGS
     // ============================================================
+
 
     /** Is there a camera at all? Everything else must cope when this is false. */
     public boolean hasCamera() {

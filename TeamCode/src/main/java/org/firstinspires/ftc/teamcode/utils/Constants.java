@@ -62,6 +62,9 @@ public class Constants {
     public static final String LAUNCHER_FEED_LOWER_LEFT_NAME = "feedLowerLeft";
     public static final String LAUNCHER_FEED_LOWER_RIGHT_NAME = "feedLowerRight";
 
+    //Color sensor
+    public static final String COLOR_SENSOR_NAME = "colorSensor";
+
     /**
      * The odometry computer's name in the Driver Station config.
      *
