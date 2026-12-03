@@ -65,7 +65,7 @@ public class Tunables {
     // ---- Launcher / Intake ----
 
     /** Maximum allowed launcher power. */
-    public static double LAUNCHER_MAX_POWER = 0.80;
+    public static double LAUNCHER_MAX_POWER = 0.60;
 
     /** Maximum allowed intake power. */
     public static double INTAKE_MAX_POWER = 0.8;
@@ -94,7 +94,7 @@ public class Tunables {
      * view (falls back to AUTO_LAUNCH_SPEED when it isn't). Tune
      * LAUNCH_SPEED_SCALE before turning this on.
      */
-    public static boolean AUTO_SHOT_USE_CAMERA = true;
+    public static boolean SHOT_USE_CAMERA = true;
 
     /** Physics correction (real ÷ predicted), from the Launcher Tuner. */
     public static double LAUNCH_SPEED_SCALE = 1.0;

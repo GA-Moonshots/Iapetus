@@ -486,4 +486,8 @@ public class Sensors extends SubsystemBase {
         else             name = lowerHalf ? Constants.BLUE_AUDIENCE_HIVE : Constants.BLUE_SCORING_HIVE;
         return target(name);
     }
+
+    public String getOurTargetName() {
+        return null;
+    }
 }

@@ -93,9 +93,14 @@ public class LaunchDynamic extends LaunchAbstract {
 
     /** m/s to launch at. Physics only if enabled and it has an answer; otherwise the tuned speed. */
     private double chooseSpeed() {
-        if (robot.mode == Iapetus.Mode.AUTONOMOUS && !Tunables.AUTO_SHOT_USE_CAMERA) {
+        if (robot.mode == Iapetus.Mode.AUTONOMOUS) {
             speedSource = "AUTO_LAUNCH_SPEED";
             return Tunables.AUTO_LAUNCH_SPEED;
+        }
+        if (!Tunables.SHOT_USE_CAMERA) {
+            double range;
+
+
         }
         TagSighting hive = robot.sensors.getOurTarget();
         if (hive != null) {
