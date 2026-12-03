@@ -42,7 +42,7 @@ public abstract class LaunchAbstract extends CommandBase {
         this.intake = robot.intake;
         this.patience = new Timing.Timer((long) (timeoutSeconds * 1000), TimeUnit.MILLISECONDS);
 
-        addRequirements(launcher, intake);
+        addRequirements(launcher);
     }
 
     /** Call from end(). Wheels and feed off; the next owner starts from stopped. */

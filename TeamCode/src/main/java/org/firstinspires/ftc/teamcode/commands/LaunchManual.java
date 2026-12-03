@@ -37,7 +37,6 @@ public class LaunchManual extends LaunchAbstract {
         super(robot, Double.POSITIVE_INFINITY);
         this.launcher = robot.launcher;
         this.player2 = robot.player2;
-        addRequirements(launcher);
     }
 
     @Override

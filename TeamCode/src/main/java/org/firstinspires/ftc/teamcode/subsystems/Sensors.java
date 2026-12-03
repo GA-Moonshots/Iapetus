@@ -137,7 +137,7 @@ public class Sensors extends SubsystemBase {
         NormalizedRGBA color = colorSensor.getNormalizedColors();
 
         addTelemetry("═══ Health ═══", "");
-        addTelemetry("Color detected:", "%.3f, %.3f, %.3f, .3f", color.red, color.green, color.blue, color.alpha);
+        addTelemetry("Color detected:", "%d", color.toColor());
         addTelemetry("Match (s)", "%.0f", matchClock.seconds());
         addTelemetry("Loop (ms)", "%.1f  (worst %.1f)", loopMs, worstLoopMs);
 
@@ -167,8 +167,17 @@ public class Sensors extends SubsystemBase {
     }
 
     public void initColorSensor() {
-        colorSensor = robot.hardwareMap.get(RevColorSensorV3.class, Constants.COLOR_SENSOR_NAME);
-        colorSensor.initialize();
+        try {
+            colorSensor = robot.hardwareMap.get(RevColorSensorV3.class, Constants.COLOR_SENSOR_NAME);
+            colorSensor.setGain(15f);
+            colorSensor.initialize();
+        } catch (Exception e) {
+            colorSensor = null;
+        }
+    }
+
+    public void detectColor() {
+
     }
     // ============================================================
     //                     VISION / APRILTAGS
