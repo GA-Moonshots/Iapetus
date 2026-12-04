@@ -42,7 +42,7 @@ public class LaunchDynamic extends LaunchAbstract {
         speedSource = "choosing";
         launcher.setFeeding(false);
         intake.setIntakeSpeed(0);
-        launcher.setLaunchSpeed(0, true);
+        launcher.setLaunchSpeed(0, false);
         launcher.setMode(Launcher.Mode.AUTO);
     }
 

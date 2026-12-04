@@ -87,14 +87,14 @@ public class Tunables {
      * tuned number is the reliable choice. Starting estimate: ~80% of teleop's
      * full trigger (0.65 × 30 = 19.5 m/s). Tune with the Launcher Tuner OpMode.
      */
-    public static double AUTO_LAUNCH_SPEED = 9.0;
+    public static double AUTO_LAUNCH_SPEED = 22.0;
 
     /**
      * Teleop range shots: true = range from the camera, false = range from
      * odometry (not written yet). Auto always uses AUTO_LAUNCH_SPEED.
      * Tune LAUNCH_SPEED_SCALE before relying on either.
      */
-    public static boolean SHOT_USE_CAMERA = true;
+    public static boolean SHOT_USE_CAMERA = false;
 
     /** Physics correction (real ÷ predicted), from the Launcher Tuner. */
     public static double LAUNCH_SPEED_SCALE = 1.0;
