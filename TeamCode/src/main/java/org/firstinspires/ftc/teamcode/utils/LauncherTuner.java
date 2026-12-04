@@ -66,7 +66,7 @@ public class LauncherTuner extends CommandOpMode {
         if (pad.wasJustPressed(Button.B)) spinning = !spinning;
 
         if (spinning) {
-            robot.launcher.setLaunchSpeed(speed);
+            robot.launcher.setLaunchSpeed(speed, false);
             robot.launcher.setMode(Launcher.Mode.AUTO);
         } else {
             robot.launcher.stopAll();

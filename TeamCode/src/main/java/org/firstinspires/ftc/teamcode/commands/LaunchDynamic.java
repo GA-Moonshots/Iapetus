@@ -42,7 +42,7 @@ public class LaunchDynamic extends LaunchAbstract {
         speedSource = "choosing";
         launcher.setFeeding(false);
         intake.setIntakeSpeed(0);
-        launcher.setLaunchSpeed(0);
+        launcher.setLaunchSpeed(0, true);
         launcher.setMode(Launcher.Mode.AUTO);
     }
 
@@ -53,7 +53,7 @@ public class LaunchDynamic extends LaunchAbstract {
                 // Lock the speed in once; the robot isn't moving while it shoots.
                 double velocity = chooseSpeed();
                 if (velocity > 0 && !Double.isInfinite(velocity)) {
-                    launcher.setLaunchSpeed(velocity);
+                    launcher.setLaunchSpeed(velocity, false);
                     phase = Phase.SPINNING_UP;
                     phaseTimer.reset();
                 }
@@ -78,7 +78,7 @@ public class LaunchDynamic extends LaunchAbstract {
                 break;
         }
         robot.sensors.addTelemetry("Launch", "%s  %.1f m/s (%s)",
-                phase, launcher.getLaunchSpeed(), speedSource);
+                phase, launcher.getLaunchSpeed(false), speedSource);
     }
 
     @Override

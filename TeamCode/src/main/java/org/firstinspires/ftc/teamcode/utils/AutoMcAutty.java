@@ -30,13 +30,14 @@ public class AutoMcAutty extends CommandOpMode {
     private boolean isRed = true;
     private boolean facingOpp = true;
     private boolean shootFirst = true;   // false = park only, e.g. when a partner takes our shot
+    private double autoDelaySecs = 0.0;
 
     @Override
     public void initialize() {
         // Build now, not after START: a missing device or bad config fails
         // here, where you can see it, and the camera gets time to warm up.
         // The real alliance and start pose are applied at START.
-        robot = new Iapetus(this, isRed, facingOpp, startingPose());
+        robot = new Iapetus(this, isRed, facingOpp, autoDelaySecs, startingPose());
     }
 
     /** Runs repeatedly between INIT and START. Where the drive team answers. */
@@ -44,18 +45,21 @@ public class AutoMcAutty extends CommandOpMode {
     public void initialize_loop() {
         // SET, never toggle. This runs hundreds of times a second, so a toggle
         // flips on every loop the button is held and lands wherever it lands.
-        if (gamepad1.x) isRed = false;
-        if (gamepad1.b) isRed = true;
-        if (gamepad1.dpad_up)   facingOpp = true;
-        if (gamepad1.dpad_down) facingOpp = false;
-        if (gamepad1.y) shootFirst = true;
-        if (gamepad1.a) shootFirst = false;
+        if (gamepad1.x)                    isRed = false;
+        if (gamepad1.b)                    isRed = true;
+        if (gamepad1.y)                    facingOpp = true;
+        if (gamepad1.a)                    facingOpp = false;
+        if (gamepad1.left_bumper)          shootFirst = true;
+        if (gamepad1.right_bumper)         shootFirst = false;
+        if (gamepad1.dpadUpWasPressed())   autoDelaySecs = Math.min(autoDelaySecs + 0.1, 30);
+        if (gamepad1.dpadDownWasPressed()) autoDelaySecs = Math.max(autoDelaySecs - 0.1, 0);
 
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
         telemetry.addData("Position", facingOpp ? "FACING ENEMIES" : "FACING GOAL");
         telemetry.addData("Plan", shootFirst ? "SHOOT, then PARK" : "PARK ONLY (no shooting)");
-        telemetry.addData("Controls", "X = BLUE, B = RED, DPAD UP = FACING ENEMIES, DPAD DOWN = FACING GOAL");
-        telemetry.addData("Controls", "Y = SHOOT + PARK, A = PARK ONLY");
+        telemetry.addData("Delay", autoDelaySecs + "s");
+        telemetry.addData("Controls", "X = BLUE, B = RED, Y = FACING ENEMIES, A = FACING GOAL");
+        telemetry.addData("Controls", "LEFT BUMPER = SHOOT FIRST, RIGHT BUMPER = PARK ONLY");
         telemetry.addData("Ready?", "Press START when this looks right");
         telemetry.update();
     }

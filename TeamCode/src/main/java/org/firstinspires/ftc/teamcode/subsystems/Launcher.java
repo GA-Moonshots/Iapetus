@@ -43,6 +43,7 @@ public class Launcher extends SubsystemBase {
     // ============================================================
 
     public enum Mode { IDLE, MANUAL, AUTO }
+    public enum SpeedUnits { METERS_PER_SECOND, RADIANS_PER_SECOND }
 
     private final Iapetus robot;
 
@@ -55,10 +56,12 @@ public class Launcher extends SubsystemBase {
 
     /** Who's in charge (for telemetry), and IDLE forces the wheels to 0. */
     private Mode mode;
+    private SpeedUnits speedUnits;
     /** Feed servos on or off. periodic() writes it every loop. */
     private boolean feeding;
     /** Target wheel surface speed, m/s. periodic() turns it into motor velocity. */
-    private double launchSpeed;
+    private double linearLaunchSpeed;
+    private double angularLaunchSpeed;
 
     public Launcher(Iapetus robot) {
         this.robot = robot;
@@ -86,17 +89,25 @@ public class Launcher extends SubsystemBase {
 
     /**
      * Called by the scheduler every loop. The only place that writes to the
-     * launcher's hardware: it turns launchSpeed, feeding and mode into motor
+     * launcher's hardware: it turns linearLaunchSpeed, feeding and mode into motor
      * and servo commands, then reports on telemetry.
      */
     @Override
     public void periodic() {
         // Constantly set the wheels' velocities, even to stop them: skip the write and they
-        // keep spinning at whatever velocity they were last told. launchSpeed is in METERS/SEC,
+        // keep spinning at whatever velocity they were last told. linearLaunchSpeed is in METERS/SEC,
         // and is converted to RADIANS/SEC and fed to the setVelocity() method.
-        double speed = (mode == Mode.IDLE) ? 0 : launchSpeed;
-        frontMotor.setVelocity(speed / Constants.FRONT_WHEEL_RADIUS, AngleUnit.RADIANS);
-        backMotor.setVelocity(speed / Constants.BACK_WHEEL_RADIUS, AngleUnit.RADIANS);
+        double frontMotorSpeed, backMotorSpeed;
+        if (mode == Mode.IDLE) {
+            frontMotorSpeed = backMotorSpeed = 0;
+        } else {
+            frontMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
+                    angularLaunchSpeed : linearLaunchSpeed;
+            backMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
+                    angularLaunchSpeed : linearLaunchSpeed;
+        }
+        frontMotor.setVelocity(frontMotorSpeed, AngleUnit.RADIANS);
+        backMotor.setVelocity(backMotorSpeed, AngleUnit.RADIANS);
 
         // Same for the feed servos — continuous servos keep turning at the
         // last power they were given, so the "stop" command must be explicitly given.
@@ -130,17 +141,25 @@ public class Launcher extends SubsystemBase {
             robot.sensors.addTelemetry("Illegal launch power", "%.2f", launchPower);
             return;
         }
-        this.launchSpeed = powerToLaunchSpeed(launchPower);
+        this.angularLaunchSpeed = powerToLaunchSpeed(launchPower);
+        speedUnits = SpeedUnits.RADIANS_PER_SECOND;
     }
 
     /** Auto: wheel surface speed, m/s. Clamped to 0..maxLaunchSpeed(). */
-    public void setLaunchSpeed(double launchSpeed) {
-        this.launchSpeed = Math.max(0, Math.min(launchSpeed, maxLaunchSpeed()));
+    public void setLaunchSpeed(double launchSpeed, boolean isAngular) {
+        if (isAngular) {
+            angularLaunchSpeed = launchSpeed;
+            speedUnits = SpeedUnits.RADIANS_PER_SECOND;
+        } else {
+            linearLaunchSpeed = launchSpeed;
+            speedUnits = SpeedUnits.METERS_PER_SECOND;
+        }
     }
 
     /** The speed we're aiming for, m/s, after clamping. */
-    public double getLaunchSpeed() {
-        return launchSpeed;
+    public double getLaunchSpeed(boolean isAngular) {
+        if (isAngular) return angularLaunchSpeed;
+        return linearLaunchSpeed;
     }
 
     // ---- Feed ----
@@ -160,7 +179,7 @@ public class Launcher extends SubsystemBase {
     /**
      * Say who's in charge: MANUAL (the trigger), AUTO (a command such as
      * LaunchDynamic) or IDLE (stopped). Shown on telemetry; IDLE also forces
-     * the wheels to 0 in periodic(), whatever launchSpeed says.
+     * the wheels to 0 in periodic(), whatever linearLaunchSpeed says.
      */
     public void setMode(Mode mode) {
         this.mode = mode;
@@ -170,16 +189,16 @@ public class Launcher extends SubsystemBase {
     public void stopAll() {
         this.mode = Mode.IDLE;
         feeding = false;
-        launchSpeed = 0;
+        linearLaunchSpeed = 0;
     }
 
     // ---- Status ----
 
     /** Both wheels within Tunables.LAUNCHER_SPEED_TOLERANCE of target. False when stopped. */
     public boolean isAtSpeed() {
-        if (mode == Mode.IDLE || launchSpeed <= 0) return false;
-        return nearTarget(frontMotor, launchSpeed / Constants.FRONT_WHEEL_RADIUS)
-                && nearTarget(backMotor, launchSpeed / Constants.BACK_WHEEL_RADIUS);
+        if (mode == Mode.IDLE || linearLaunchSpeed <= 0) return false;
+        return nearTarget(frontMotor, linearLaunchSpeed / Constants.FRONT_WHEEL_RADIUS)
+                && nearTarget(backMotor, linearLaunchSpeed / Constants.BACK_WHEEL_RADIUS);
     }
 
     // ============================================================
@@ -293,7 +312,7 @@ public class Launcher extends SubsystemBase {
         return power * Constants.LAUNCH_SPEED_PER_POWER;
     }
 
-    /** The fastest the launcher is allowed to go, m/s: the speed at LAUNCHER_MAX_POWER. */
+    /** The fastest the launcher is allowed to go, rad/s: the speed at LAUNCHER_MAX_POWER. */
     public static double maxLaunchSpeed() {
         return powerToLaunchSpeed(Tunables.LAUNCHER_MAX_POWER);
     }

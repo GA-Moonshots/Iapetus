@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.command.Command;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.Robot;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -61,6 +62,7 @@ public class Iapetus extends Robot {
     public boolean facingOpp;
     /** Auto only: false = skip the shot and drive straight to park. */
     public boolean shootFirst = true;
+    public double autoDelaySecs;
     public enum Mode { TELEOP, AUTONOMOUS }
     public Mode mode;
 
@@ -91,7 +93,7 @@ public class Iapetus extends Robot {
 
     /** Reads the handoff exactly once, then hands it to the real constructor. */
     private Iapetus(LinearOpMode opMode, PersistentPoseManager.Handoff handoff) {
-        this(opMode, handoff.isRed, true, handoff.pose);
+        this(opMode, handoff.isRed, true, 0, handoff.pose);
         poseFromAuto = handoff.wasFound;
     }
 
@@ -110,12 +112,13 @@ public class Iapetus extends Robot {
     //                  AUTONOMOUS CONSTRUCTOR
     // ============================================================
 
-    public Iapetus(LinearOpMode opMode, boolean isRed, boolean facingOpp, Pose startPose) {
+    public Iapetus(LinearOpMode opMode, boolean isRed, boolean facingOpp, double autoDelaySecs, Pose startPose) {
         this.opMode = opMode;
         this.telemetry = opMode.telemetry;
         this.hardwareMap = opMode.hardwareMap;
         this.isRed = isRed;
         this.facingOpp = facingOpp;
+        this.autoDelaySecs = autoDelaySecs;
         this.startPose = startPose;
 
         this.player1 = new GamepadEx(opMode.gamepad1);
@@ -268,7 +271,7 @@ public class Iapetus extends Robot {
         drive.follower.update();  // know where we are before we move
 
         // BUILD COMMANDS HERE: WE RUN THEM AFTER
-        Command shoot, park;
+        Command shoot, park, wait;
         if (isRed && facingOpp) {
             // Red Facing Opp — shoot, come home, then park
             shoot = new SequentialCommandGroup(
@@ -300,9 +303,11 @@ public class Iapetus extends Robot {
                     new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 3),
                     new DriveToPose(this, Constants.BLUE_PARK_FAR, 3));
         }
+        wait = new WaitCommand((long) autoDelaySecs * 1000);
 
         // ONE routine gets scheduled. This is DRY and stable
         SequentialCommandGroup routine = new SequentialCommandGroup();
+        if (autoDelaySecs > 0) routine.addCommands(wait);
         if (shootFirst) routine.addCommands(shoot);
         routine.addCommands(park);
         routine.schedule();

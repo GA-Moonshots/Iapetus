@@ -65,7 +65,7 @@ public class Tunables {
     // ---- Launcher / Intake ----
 
     /** Maximum allowed launcher power. */
-    public static double LAUNCHER_MAX_POWER = 0.8;
+    public static double LAUNCHER_MAX_POWER = 0.69;
 
     /** Maximum allowed intake power. */
     public static double INTAKE_MAX_POWER = 0.8;
