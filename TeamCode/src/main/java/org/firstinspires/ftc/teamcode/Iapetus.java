@@ -248,10 +248,12 @@ public class Iapetus extends Robot {
      * hardware problems show up during INIT, not after the match starts.
      * Call once at START with the final choice.
      */
-    public void setStart(boolean isRed, boolean facingOpp, boolean shootFirst, Pose startPose) {
+    public void setStart(boolean isRed, boolean facingOpp, boolean shootFirst,
+                         double autoDelaySecs, Pose startPose) {
         this.isRed = isRed;
         this.facingOpp = facingOpp;
         this.shootFirst = shootFirst;
+        this.autoDelaySecs = autoDelaySecs;   // chosen during INIT: the constructor only saw 0
         this.startPose = startPose;
         drive.setPose(startPose);
     }

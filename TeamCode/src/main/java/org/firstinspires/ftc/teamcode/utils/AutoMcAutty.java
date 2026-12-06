@@ -51,13 +51,14 @@ public class AutoMcAutty extends CommandOpMode {
         if (gamepad1.a)                    facingOpp = false;
         if (gamepad1.left_bumper)          shootFirst = true;
         if (gamepad1.right_bumper)         shootFirst = false;
-        if (gamepad1.dpadUpWasPressed())   autoDelaySecs = Math.min(autoDelaySecs + 0.1, 30);
-        if (gamepad1.dpadDownWasPressed()) autoDelaySecs = Math.max(autoDelaySecs - 0.1, 0);
+        // Rounded to tenths, or three presses of 0.1 show up as 0.30000000000000004.
+        if (gamepad1.dpadUpWasPressed())   autoDelaySecs = Math.round(Math.min(autoDelaySecs + 0.1, 30) * 10) / 10.0;
+        if (gamepad1.dpadDownWasPressed()) autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
 
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
         telemetry.addData("Position", facingOpp ? "FACING ENEMIES" : "FACING GOAL");
         telemetry.addData("Plan", shootFirst ? "SHOOT, then PARK" : "PARK ONLY (no shooting)");
-        telemetry.addData("Delay", autoDelaySecs + "s");
+        telemetry.addData("Delay", "%.1f s", autoDelaySecs);
         telemetry.addData("Controls", "X = BLUE, B = RED, Y = FACING ENEMIES, A = FACING GOAL");
         telemetry.addData("Controls", "LEFT BUMPER = SHOOT FIRST, RIGHT BUMPER = PARK ONLY");
         telemetry.addData("Controls", "DPAD UP = +0.1 s DELAY, DPAD DOWN = -0.1 s DELAY");
@@ -69,7 +70,7 @@ public class AutoMcAutty extends CommandOpMode {
     public void run() {
         // First loop after START: the choices above are final now.
         if (!started) {
-            robot.setStart(isRed, facingOpp, shootFirst, startingPose());
+            robot.setStart(isRed, facingOpp, shootFirst, autoDelaySecs, startingPose());
             robot.initAuto();
             started = true;
         }

@@ -32,7 +32,8 @@ import org.firstinspires.ftc.teamcode.utils.Tunables;
  */
 public class DriveFaceOurHive extends DriveAbstract {
 
-    private double turnDegrees;
+    /** Field heading to face, radians. NaN = we don't know where the Hive is. */
+    private double targetRadians;
 
     public DriveFaceOurHive(Iapetus robot, double timeoutSeconds) {
         super(robot, timeoutSeconds);
@@ -40,17 +41,17 @@ public class DriveFaceOurHive extends DriveAbstract {
 
     @Override
     public void initialize() {
-        turnDegrees = robot.drive.getPose().heading() + robot.launcher.bearingToTarget();
-    }
-
-    @Override
-    public void execute() {
-        robot.drive.turnTo(AngleUnit.DEGREES.toRadians(turnDegrees));
+        patience.start();   // Timing.Timer starts paused: without this it never times out
+        // bearingToTarget() is already a FIELD heading in radians: turn TO it, not BY it.
+        targetRadians = robot.launcher.bearingToTarget();
+        if (!Double.isNaN(targetRadians)) robot.drive.turnTo(targetRadians);
     }
 
     @Override
     public boolean isFinished() {
-        return patience.done();
+        return Double.isNaN(targetRadians)
+                || robot.drive.isFacing(targetRadians, Tunables.HEADING_TOLERANCE_DEG)
+                || patience.done();
     }
 
     @Override

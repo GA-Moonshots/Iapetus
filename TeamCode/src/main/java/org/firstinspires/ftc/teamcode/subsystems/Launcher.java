@@ -102,9 +102,9 @@ public class Launcher extends SubsystemBase {
             frontMotorSpeed = backMotorSpeed = 0;
         } else {
             frontMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
-                    angularLaunchSpeed : linearLaunchSpeed;
+                    angularLaunchSpeed : linearLaunchSpeed / Constants.FRONT_WHEEL_RADIUS;
             backMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
-                    angularLaunchSpeed : linearLaunchSpeed;
+                    angularLaunchSpeed : linearLaunchSpeed / Constants.BACK_WHEEL_RADIUS;
         }
         frontMotor.setVelocity(frontMotorSpeed, AngleUnit.RADIANS);
         backMotor.setVelocity(backMotorSpeed, AngleUnit.RADIANS);
@@ -151,7 +151,7 @@ public class Launcher extends SubsystemBase {
             angularLaunchSpeed = launchSpeed;
             speedUnits = SpeedUnits.RADIANS_PER_SECOND;
         } else {
-            linearLaunchSpeed = launchSpeed;
+            linearLaunchSpeed = Math.max(0, Math.min(launchSpeed, maxLaunchSpeed(false)));
             speedUnits = SpeedUnits.METERS_PER_SECOND;
         }
     }
@@ -223,8 +223,10 @@ public class Launcher extends SubsystemBase {
         return Math.hypot(hive[0] - here.x(), hive[1] - here.y());   // NaN in, NaN out
     }
 
+    /** Field heading (radians, Pedro frame) from the robot's centre to that cell. NaN if unknown. */
     public double bearingToTarget() {
         double[] hive = hivePosition(robot.sensors.getOurTargetName());
+        if (hive == null) return Double.NaN;
         Pose here = robot.drive.getPose();
         return Math.atan2(hive[1] - here.y(), hive[0] - here.x());
     }
@@ -312,10 +314,10 @@ public class Launcher extends SubsystemBase {
         return power * Constants.LAUNCH_SPEED_PER_POWER;
     }
 
-    /** The fastest the launcher is allowed to go, rad/s: the speed at LAUNCHER_MAX_POWER. */
+    /** The fastest the launcher may go, at LAUNCHER_MAX_POWER: rad/s if isAngular, else m/s. */
     public static double maxLaunchSpeed(boolean isAngular) {
         double speed = powerToLaunchSpeed(Tunables.LAUNCHER_MAX_POWER);
-
+        return isAngular ? speed : speed * Constants.FRONT_WHEEL_RADIUS;
     }
 
     private static boolean nearTarget(DcMotorEx motor, double targetRadPerSec) {
