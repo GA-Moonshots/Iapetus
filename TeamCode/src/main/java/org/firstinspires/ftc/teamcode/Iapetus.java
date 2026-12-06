@@ -303,7 +303,7 @@ public class Iapetus extends Robot {
                     new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 3),
                     new DriveToPose(this, Constants.BLUE_PARK_FAR, 3));
         }
-        wait = new WaitCommand((long) autoDelaySecs * 1000);
+        wait = new WaitCommand((long) (autoDelaySecs * 1000));
 
         // ONE routine gets scheduled. This is DRY and stable
         SequentialCommandGroup routine = new SequentialCommandGroup();

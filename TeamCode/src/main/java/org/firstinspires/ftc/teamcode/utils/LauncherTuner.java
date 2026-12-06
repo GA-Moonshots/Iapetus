@@ -62,7 +62,7 @@ public class LauncherTuner extends CommandOpMode {
         if (pad.wasJustPressed(Button.DPAD_DOWN))  speed -= 0.5;
         if (pad.wasJustPressed(Button.DPAD_RIGHT)) speed += 0.1;
         if (pad.wasJustPressed(Button.DPAD_LEFT))  speed -= 0.1;
-        speed = Math.max(0, Math.min(speed, Launcher.maxLaunchSpeed()));
+        speed = Math.max(0, Math.min(speed, Launcher.maxLaunchSpeed(false)));
         if (pad.wasJustPressed(Button.B)) spinning = !spinning;
 
         if (spinning) {
@@ -88,7 +88,7 @@ public class LauncherTuner extends CommandOpMode {
     private void report() {
         robot.sensors.addTelemetry("═══ Launcher Tuner ═══", "");
         robot.sensors.addTelemetry("Speed", "%.1f m/s  (max %.1f)  wheels %s",
-                speed, Launcher.maxLaunchSpeed(), spinning ? "ON" : "off (B)");
+                speed, Launcher.maxLaunchSpeed(false), spinning ? "ON" : "off (B)");
         robot.sensors.addTelemetry("Last feed", "%.0f ms", lastFeedMs);
         robot.sensors.addTelemetry("→ AUTO_LAUNCH_SPEED", "%.1f", speed);
 

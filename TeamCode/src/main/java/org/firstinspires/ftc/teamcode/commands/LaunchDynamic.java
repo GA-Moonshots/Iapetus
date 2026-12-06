@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Iapetus;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.utils.Constants;
 import org.firstinspires.ftc.teamcode.utils.TagSighting;
 import org.firstinspires.ftc.teamcode.utils.Tunables;
 
@@ -101,7 +102,8 @@ public class LaunchDynamic extends LaunchAbstract {
     private double chooseSpeed() {
         if (robot.mode == Iapetus.Mode.AUTONOMOUS) {
             speedSource = "AUTO_LAUNCH_SPEED";
-            return Tunables.AUTO_LAUNCH_SPEED;
+            return Tunables.LAUNCHER_MAX_POWER * Constants.LAUNCH_SPEED_PER_POWER
+                    * Constants.FRONT_WHEEL_RADIUS;
         }
 
         String from;

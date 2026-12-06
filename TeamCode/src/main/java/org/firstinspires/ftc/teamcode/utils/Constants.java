@@ -309,10 +309,10 @@ public class Constants {
     public static final Pose BLUE_ALLEYWAY_AUDIENCE = new Pose(84, 48 - ROBOT_HALF_LENGTH);
     public static final Pose BLUE_ALLEYWAY_SCORING = new Pose(84, 96 + ROBOT_HALF_LENGTH);
 
-    public static final Pose RED_SHOOT_SCORING = new Pose(RED_HIVE_X, 120, Math.toRadians(270));
-    public static final Pose RED_SHOOT_AUDIENCE = new Pose(RED_HIVE_X, 24, Math.toRadians(90));
-    public static final Pose BLUE_SHOOT_AUDIENCE = new Pose(BLUE_HIVE_X, 24, Math.toRadians(90));
-    public static final Pose BLUE_SHOOT_SCORING = new Pose(BLUE_HIVE_X, 120, Math.toRadians(270));
+    public static final Pose RED_SHOOT_SCORING = new Pose(RED_HIVE_X, 144 - ROBOT_HALF_LENGTH, Math.toRadians(270));
+    public static final Pose RED_SHOOT_AUDIENCE = new Pose(RED_HIVE_X, ROBOT_HALF_LENGTH, Math.toRadians(90));
+    public static final Pose BLUE_SHOOT_AUDIENCE = new Pose(BLUE_HIVE_X, ROBOT_HALF_LENGTH, Math.toRadians(90));
+    public static final Pose BLUE_SHOOT_SCORING = new Pose(BLUE_HIVE_X, 144 - ROBOT_HALF_LENGTH, Math.toRadians(270));
 
 
     // ============================================================

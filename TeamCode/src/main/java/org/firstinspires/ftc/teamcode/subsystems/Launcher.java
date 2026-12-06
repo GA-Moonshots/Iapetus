@@ -313,8 +313,9 @@ public class Launcher extends SubsystemBase {
     }
 
     /** The fastest the launcher is allowed to go, rad/s: the speed at LAUNCHER_MAX_POWER. */
-    public static double maxLaunchSpeed() {
-        return powerToLaunchSpeed(Tunables.LAUNCHER_MAX_POWER);
+    public static double maxLaunchSpeed(boolean isAngular) {
+        double speed = powerToLaunchSpeed(Tunables.LAUNCHER_MAX_POWER);
+
     }
 
     private static boolean nearTarget(DcMotorEx motor, double targetRadPerSec) {

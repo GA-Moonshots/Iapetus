@@ -60,6 +60,7 @@ public class AutoMcAutty extends CommandOpMode {
         telemetry.addData("Delay", autoDelaySecs + "s");
         telemetry.addData("Controls", "X = BLUE, B = RED, Y = FACING ENEMIES, A = FACING GOAL");
         telemetry.addData("Controls", "LEFT BUMPER = SHOOT FIRST, RIGHT BUMPER = PARK ONLY");
+        telemetry.addData("Controls", "DPAD UP = +0.1 s DELAY, DPAD DOWN = -0.1 s DELAY");
         telemetry.addData("Ready?", "Press START when this looks right");
         telemetry.update();
     }
