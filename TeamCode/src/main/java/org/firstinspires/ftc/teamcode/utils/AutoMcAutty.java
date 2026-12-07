@@ -29,6 +29,8 @@ public class AutoMcAutty extends CommandOpMode {
     // Chosen during init, before the match clock starts.
     private boolean isRed = true;
     private boolean facingOpp = true;
+    private enum StartType { FACING_OPP, FACING_FLOWER, NEAR_PARK }
+    private int startTypeIndex;
     private boolean shootFirst = true;   // false = park only, e.g. when a partner takes our shot
     private double autoDelaySecs = 0.0;
 
@@ -37,7 +39,7 @@ public class AutoMcAutty extends CommandOpMode {
         // Build now, not after START: a missing device or bad config fails
         // here, where you can see it, and the camera gets time to warm up.
         // The real alliance and start pose are applied at START.
-        robot = new Iapetus(this, isRed, facingOpp, autoDelaySecs, startingPose());
+        robot = new Iapetus(this, isRed, autoDelaySecs, startingPose());
     }
 
     /** Runs repeatedly between INIT and START. Where the drive team answers. */
@@ -47,10 +49,10 @@ public class AutoMcAutty extends CommandOpMode {
         // flips on every loop the button is held and lands wherever it lands.
         if (gamepad1.x)                    isRed = false;
         if (gamepad1.b)                    isRed = true;
-        if (gamepad1.y)                    facingOpp = true;
-        if (gamepad1.a)                    facingOpp = false;
-        if (gamepad1.left_bumper)          shootFirst = true;
-        if (gamepad1.right_bumper)         shootFirst = false;
+        if (gamepad1.y)                    shootFirst = true;
+        if (gamepad1.a)                    shootFirst = false;
+        if (gamepad1.left_bumper)          ;
+        if (gamepad1.right_bumper)         ;
         // Rounded to tenths, or three presses of 0.1 show up as 0.30000000000000004.
         if (gamepad1.dpadUpWasPressed())   autoDelaySecs = Math.round(Math.min(autoDelaySecs + 0.1, 30) * 10) / 10.0;
         if (gamepad1.dpadDownWasPressed()) autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
@@ -70,7 +72,7 @@ public class AutoMcAutty extends CommandOpMode {
     public void run() {
         // First loop after START: the choices above are final now.
         if (!started) {
-            robot.setStart(isRed, facingOpp, shootFirst, autoDelaySecs, startingPose());
+            robot.setStart(isRed, shootFirst, autoDelaySecs, startingPose());
             robot.initAuto();
             started = true;
         }
@@ -97,9 +99,9 @@ public class AutoMcAutty extends CommandOpMode {
     private Pose startingPose() {
         if (isRed) {
             if (facingOpp) return Constants.RED_START_FACING_OPP;
-            return Constants.RED_START_FACING_GOAL;
+            return Constants.RED_START_FACING_FLOWER;
         }
         if (facingOpp) return Constants.BLUE_START_FACING_OPP;
-        return Constants.BLUE_START_FACING_GOAL;
+        return Constants.BLUE_START_FACING_FLOWER;
     }
 }

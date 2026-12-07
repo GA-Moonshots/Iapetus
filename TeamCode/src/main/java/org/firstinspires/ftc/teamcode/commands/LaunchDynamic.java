@@ -102,8 +102,7 @@ public class LaunchDynamic extends LaunchAbstract {
     private double chooseSpeed() {
         if (robot.mode == Iapetus.Mode.AUTONOMOUS) {
             speedSource = "AUTO_LAUNCH_SPEED";
-            return Tunables.LAUNCHER_MAX_POWER * Constants.LAUNCH_SPEED_PER_POWER
-                    * Constants.FRONT_WHEEL_RADIUS;
+            return Launcher.maxLaunchSpeed(false);
         }
 
         String from;

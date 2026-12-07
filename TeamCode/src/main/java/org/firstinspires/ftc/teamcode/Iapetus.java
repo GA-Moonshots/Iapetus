@@ -93,7 +93,7 @@ public class Iapetus extends Robot {
 
     /** Reads the handoff exactly once, then hands it to the real constructor. */
     private Iapetus(LinearOpMode opMode, PersistentPoseManager.Handoff handoff) {
-        this(opMode, handoff.isRed, true, 0, handoff.pose);
+        this(opMode, handoff.isRed, 0, handoff.pose);
         poseFromAuto = handoff.wasFound;
     }
 
@@ -106,18 +106,18 @@ public class Iapetus extends Robot {
         if (red == isRed) return;
         isRed = red;
         if (!poseFromAuto) drive.setPose(PersistentPoseManager.defaultPose(red));
+
     }
 
     // ============================================================
     //                  AUTONOMOUS CONSTRUCTOR
     // ============================================================
 
-    public Iapetus(LinearOpMode opMode, boolean isRed, boolean facingOpp, double autoDelaySecs, Pose startPose) {
+    public Iapetus(LinearOpMode opMode, boolean isRed, double autoDelaySecs, Pose startPose) {
         this.opMode = opMode;
         this.telemetry = opMode.telemetry;
         this.hardwareMap = opMode.hardwareMap;
         this.isRed = isRed;
-        this.facingOpp = facingOpp;
         this.autoDelaySecs = autoDelaySecs;
         this.startPose = startPose;
 
@@ -248,14 +248,19 @@ public class Iapetus extends Robot {
      * hardware problems show up during INIT, not after the match starts.
      * Call once at START with the final choice.
      */
-    public void setStart(boolean isRed, boolean facingOpp, boolean shootFirst,
+    public void setStart(boolean isRed, boolean shootFirst,
                          double autoDelaySecs, Pose startPose) {
         this.isRed = isRed;
-        this.facingOpp = facingOpp;
         this.shootFirst = shootFirst;
         this.autoDelaySecs = autoDelaySecs;   // chosen during INIT: the constructor only saw 0
         this.startPose = startPose;
         drive.setPose(startPose);
+    }
+
+    public boolean startPoseIs(Pose pose) {
+        return startPose.x() == pose.x() &&
+               startPose.y() == pose.y() &&
+               startPose.heading() == pose.heading();
     }
 
     /**
@@ -274,32 +279,46 @@ public class Iapetus extends Robot {
 
         // BUILD COMMANDS HERE: WE RUN THEM AFTER
         Command shoot, park, wait;
-        if (isRed && facingOpp) {
+        if (startPoseIs(Constants.RED_START_FACING_OPP)) {
             // Red Facing Opp — shoot, come home, then park
             shoot = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.RED_SHOOT_AUDIENCE, 3),
                     new LaunchDynamic(this, 5),
                     new DriveToPose(this, startPose, 3));
             park = new DriveToPoseByPoint(this, Constants.RED_PARK_CLOSE, Constants.LEFT, 3);
-        } else if (isRed) {
-            // Red Facing Goal
+        } else if (startPoseIs(Constants.RED_START_FACING_FLOWER)) {
+            // Red Facing Flower
             shoot = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.RED_SHOOT_AUDIENCE, 3),
                     new LaunchDynamic(this, 5));
             park = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.RED_ALLEYWAY_SCORING, 3),
                     new DriveToPose(this, Constants.RED_PARK_FAR, 3));
-        } else if (facingOpp) {
+        } else if (startPoseIs(Constants.RED_SHOOT_SCORING)) {
+            // Red Near Park
+            shoot = new SequentialCommandGroup(
+                    new LaunchDynamic(this, 5));
+            park = new SequentialCommandGroup(
+                    new DriveToPose(this, Constants.RED_ALLEYWAY_SCORING, 3),
+                    new DriveToPose(this, Constants.RED_PARK_FAR, 3));
+        } else if (startPoseIs(Constants.BLUE_START_FACING_OPP)) {
             // Blue Facing Opp — shoot, come home, then park
             shoot = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.BLUE_SHOOT_SCORING, 3),
                     new LaunchDynamic(this, 5),
                     new DriveToPose(this, startPose, 3));
             park = new DriveToPoseByPoint(this, Constants.BLUE_PARK_CLOSE, Constants.RIGHT, 3);
-        } else {
-            // Blue Facing Goal
+        } else if (startPoseIs(Constants.BLUE_START_FACING_FLOWER)) {
+            // Blue Facing Flower
             shoot = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.BLUE_SHOOT_SCORING, 3),
+                    new LaunchDynamic(this, 5));
+            park = new SequentialCommandGroup(
+                    new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 3),
+                    new DriveToPose(this, Constants.BLUE_PARK_FAR, 3));
+        } else {
+            // Blue Near Park
+            shoot = new SequentialCommandGroup(
                     new LaunchDynamic(this, 5));
             park = new SequentialCommandGroup(
                     new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 3),

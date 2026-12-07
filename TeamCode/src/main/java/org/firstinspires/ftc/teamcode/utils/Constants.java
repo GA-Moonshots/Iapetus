@@ -287,9 +287,9 @@ public class Constants {
     public static final double ROBOT_HALF_LENGTH = 8.5;
 
     public static final Pose RED_START_FACING_OPP = new Pose(ROBOT_HALF_LENGTH, 24, Math.toRadians(0));
-    public static final Pose RED_START_FACING_GOAL = new Pose(48, ROBOT_HALF_LENGTH, Math.toRadians(90));
+    public static final Pose RED_START_FACING_FLOWER = new Pose(48, ROBOT_HALF_LENGTH, Math.toRadians(90));
     public static final Pose BLUE_START_FACING_OPP = new Pose(144 - ROBOT_HALF_LENGTH, 120, Math.toRadians(180));
-    public static final Pose BLUE_START_FACING_GOAL = new Pose(96, 144 - ROBOT_HALF_LENGTH, Math.toRadians(270));
+    public static final Pose BLUE_START_FACING_FLOWER = new Pose(96, 144 - ROBOT_HALF_LENGTH, Math.toRadians(270));
 
     public static final Pose RED_PARK_CLOSE = new Pose(ROBOT_HALF_LENGTH, 96, Math.toRadians(0));
     public static final Pose RED_PARK_FAR = new Pose(ROBOT_HALF_LENGTH, 120, Math.toRadians(0));
