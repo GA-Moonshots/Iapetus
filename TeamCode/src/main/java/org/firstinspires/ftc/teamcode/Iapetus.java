@@ -105,8 +105,22 @@ public class Iapetus extends Robot {
     public void setAlliance(boolean red) {
         if (red == isRed) return;
         isRed = red;
-        if (!poseFromAuto) drive.setPose(PersistentPoseManager.defaultPose(red));
+        if (!poseFromAuto) {
+            startPose = PersistentPoseManager.defaultPose(red);
+            drive.setPose(startPose);
+        }
+    }
 
+    /**
+     * TeleOp START: tell Pedro the starting pose again.
+     *
+     * The constructor sets it once, right after the Pinpoint is created. The
+     * Pinpoint resets itself when it's created, and a pose set in that moment
+     * can be wiped, leaving us at (0, 0). Auto never sees this because
+     * setStart() sets the pose again at START. Teleop now does the same.
+     */
+    public void startTeleOp() {
+        drive.setPose(startPose);
     }
 
     // ============================================================

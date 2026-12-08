@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.utils;
 
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.Iapetus;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 
 /**
  * ██████╗ ██████╗ ██╗██╗   ██╗███████╗██╗   ██╗
@@ -22,6 +24,7 @@ import org.firstinspires.ftc.teamcode.Iapetus;
 public class DriveyMcDriverson extends CommandOpMode {
 
     private Iapetus robot;
+    private boolean started = false;
 
     @Override
     public void initialize() {
@@ -39,6 +42,14 @@ public class DriveyMcDriverson extends CommandOpMode {
         telemetry.addData("Pose", robot.poseFromAuto
                 ? "from autonomous"
                 : "NO AUTO HANDOFF — face robot away from drivers, press A after START");
+        // Loaded = what the handoff (or default) says. Pedro = what the robot
+        // believes right now. If Pedro reads 0, 0 here, START will fix it.
+        Pose loaded = robot.startPose;
+        Pose now = robot.drive.getPose();
+        telemetry.addData("Loaded", "x %.1f, y %.1f, heading %.0f°",
+                loaded.x(), loaded.y(), Launcher.toDegrees360(loaded.heading()));
+        telemetry.addData("Pedro now", "x %.1f, y %.1f, heading %.0f°",
+                now.x(), now.y(), Launcher.toDegrees360(now.heading()));
         telemetry.addData("Status", "Ready. Try not to hit the wall.");
         telemetry.update();
     }
@@ -52,6 +63,10 @@ public class DriveyMcDriverson extends CommandOpMode {
      */
     @Override
     public void run() {
+        if (!started) {
+            robot.startTeleOp();   // re-apply the handoff pose; see Iapetus.startTeleOp()
+            started = true;
+        }
         robot.player1.readButtons();
         robot.player2.readButtons();
         super.run();
