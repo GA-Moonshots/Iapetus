@@ -139,7 +139,7 @@ public class Launcher extends SubsystemBase {
         robot.sensors.addTelemetry("Target spot", "x %.1f, y %.1f  (%.0f\" away)",
                 spot[0], spot[1], distanceToTarget());
         robot.sensors.addTelemetry("Face it at", "%.0f°  (robot now %.0f°)",
-                toDegrees360(bearingToTarget()), toDegrees360(here.heading()));
+                AngleUnit.RADIANS.toDegrees(bearingToTarget()), AngleUnit.RADIANS.toDegrees(here.heading()));
     }
 
     // ============================================================
@@ -356,11 +356,5 @@ public class Launcher extends SubsystemBase {
 
     private static double toRpm(double radPerSec) {
         return radPerSec * 60 / (2 * Math.PI);
-    }
-
-    /** Radians → degrees, 0 to 360, for telemetry people can read at a glance. */
-    public static double toDegrees360(double radians) {
-        double deg = Math.toDegrees(radians) % 360;
-        return deg < 0 ? deg + 360 : deg;
     }
 }

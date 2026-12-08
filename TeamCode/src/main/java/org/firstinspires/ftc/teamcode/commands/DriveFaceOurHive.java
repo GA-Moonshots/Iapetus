@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.commands;
 
 import com.pedropathing.utils.Angle;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Iapetus;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.utils.Tunables;
@@ -50,8 +51,8 @@ public class DriveFaceOurHive extends DriveAbstract {
     public void execute() {
         if (Double.isNaN(targetRadians)) return;
         robot.sensors.addTelemetry("Face Hive", "%s: want %.0f°, now %.0f°, off by %.1f°",
-                targetName, Launcher.toDegrees360(targetRadians),
-                Launcher.toDegrees360(robot.drive.getPose().heading()), errorDegrees());
+                targetName, AngleUnit.RADIANS.toDegrees(targetRadians),
+                AngleUnit.RADIANS.toDegrees(robot.drive.getPose().heading()), errorDegrees());
     }
 
     @Override
@@ -71,7 +72,7 @@ public class DriveFaceOurHive extends DriveAbstract {
             else if (robot.drive.isFacing(targetRadians, Tunables.HEADING_TOLERANCE_DEG)) why = "arrived";
             else why = "TIMED OUT";
             robot.sensors.setStatus("Face Hive last", "%s: %s, wanted %.0f°, ended %.1f° off",
-                    targetName, why, Launcher.toDegrees360(targetRadians), errorDegrees());
+                    targetName, why, AngleUnit.RADIANS.toDegrees(targetRadians), errorDegrees());
         }
         standardCleanup();
     }

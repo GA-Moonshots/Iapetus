@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.Iapetus;
-import org.firstinspires.ftc.teamcode.subsystems.Launcher;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /**
  * ██████╗ ██████╗ ██╗██╗   ██╗███████╗██╗   ██╗
@@ -47,9 +47,9 @@ public class DriveyMcDriverson extends CommandOpMode {
         Pose loaded = robot.startPose;
         Pose now = robot.drive.getPose();
         telemetry.addData("Loaded", "x %.1f, y %.1f, heading %.0f°",
-                loaded.x(), loaded.y(), Launcher.toDegrees360(loaded.heading()));
+                loaded.x(), loaded.y(), AngleUnit.normalizeDegrees(loaded.heading()));
         telemetry.addData("Pedro now", "x %.1f, y %.1f, heading %.0f°",
-                now.x(), now.y(), Launcher.toDegrees360(now.heading()));
+                now.x(), now.y(), AngleUnit.normalizeDegrees(loaded.heading()));
         telemetry.addData("Status", "Ready. Try not to hit the wall.");
         telemetry.update();
     }
