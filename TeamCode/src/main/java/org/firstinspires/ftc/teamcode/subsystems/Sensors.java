@@ -117,6 +117,17 @@ public class Sensors extends SubsystemBase {
         megaphone.addData(key, String.format(format, args));
     }
 
+    /**
+     * A line that STAYS on screen until it's replaced. addTelemetry() lines
+     * last one loop, so a message sent once (a command finishing, say) flashes
+     * by too fast to read. Use this for "what happened last time".
+     */
+    public void setStatus(String key, String format, Object... args) {
+        statuses.put(key, String.format(format, args));
+    }
+
+    private final Map<String, String> statuses = new LinkedHashMap<>();
+
     /** Seconds since this OpMode's Sensors was built. Teleop is 120s. */
     public double matchSeconds() {
         return matchClock.seconds();
@@ -151,6 +162,9 @@ public class Sensors extends SubsystemBase {
             addTelemetry("Panels drawing", "OFF — " + drawFail);
         }
         reportVision();
+        for (Map.Entry<String, String> e : statuses.entrySet()) {
+            addTelemetry(e.getKey(), e.getValue());
+        }
 
         // The one flush. Sends to Panels and the Driver Station together.
         megaphone.update(telemetry);

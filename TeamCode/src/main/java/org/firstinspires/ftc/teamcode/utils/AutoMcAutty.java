@@ -58,7 +58,7 @@ public class AutoMcAutty extends CommandOpMode {
         if (gamepad1.dpadDownWasPressed())      autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
 
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
-        telemetry.addData("Position", StartType.values()[startTypeIndex % StartType.values().length]);
+        telemetry.addData("Position", StartType.values()[startTypeSlot()]);
         telemetry.addData("Plan", shootFirst ? "SHOOT, then PARK" : "PARK ONLY (no shooting)");
         telemetry.addData("Delay", "%.1f s", autoDelaySecs);
         telemetry.addData("Controls", "X = BLUE, B = RED, Y = SHOOT FIRST, A = PARK ONLY");
@@ -98,16 +98,25 @@ public class AutoMcAutty extends CommandOpMode {
      */
     private Pose startingPose() {
         if (isRed) {
-            switch (startTypeIndex % StartType.values().length) {
+            switch (startTypeSlot()) {
                 case 0: return Constants.RED_START_FACING_OPP;
                 case 1: return Constants.RED_START_FACING_FLOWER;
                 default: return Constants.RED_SHOOT_SCORING;
             }
         }
-        switch (startTypeIndex % StartType.values().length) {
+        switch (startTypeSlot()) {
             case 0: return Constants.BLUE_START_FACING_OPP;
             case 1: return Constants.BLUE_START_FACING_FLOWER;
             default: return Constants.BLUE_SHOOT_SCORING;
         }
+    }
+
+    /**
+     * 0, 1 or 2, whichever way the bumpers have been pressed. Plain % goes
+     * negative after one left-bumper press from the start (-1 % 3 is -1),
+     * and values()[-1] crashes init.
+     */
+    private int startTypeSlot() {
+        return Math.floorMod(startTypeIndex, StartType.values().length);
     }
 }

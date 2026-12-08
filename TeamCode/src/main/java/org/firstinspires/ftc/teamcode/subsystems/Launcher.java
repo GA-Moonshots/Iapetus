@@ -97,15 +97,8 @@ public class Launcher extends SubsystemBase {
         // Constantly set the wheels' velocities, even to stop them: skip the write and they
         // keep spinning at whatever velocity they were last told. linearLaunchSpeed is in METERS/SEC,
         // and is converted to RADIANS/SEC and fed to the setVelocity() method.
-        double frontMotorSpeed, backMotorSpeed;
-        if (mode == Mode.IDLE) {
-            frontMotorSpeed = backMotorSpeed = 0;
-        } else {
-            frontMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
-                    angularLaunchSpeed : linearLaunchSpeed / Constants.FRONT_WHEEL_RADIUS;
-            backMotorSpeed = (speedUnits == SpeedUnits.RADIANS_PER_SECOND) ?
-                    angularLaunchSpeed : linearLaunchSpeed / Constants.BACK_WHEEL_RADIUS;
-        }
+        double frontMotorSpeed = (mode == Mode.IDLE) ? 0 : wheelTarget(Constants.FRONT_WHEEL_RADIUS);
+        double backMotorSpeed  = (mode == Mode.IDLE) ? 0 : wheelTarget(Constants.BACK_WHEEL_RADIUS);
         frontMotor.setVelocity(frontMotorSpeed, AngleUnit.RADIANS);
         backMotor.setVelocity(backMotorSpeed, AngleUnit.RADIANS);
 
@@ -124,6 +117,29 @@ public class Launcher extends SubsystemBase {
                 toRpm(frontMotor.getVelocity(AngleUnit.RADIANS)),
                 toRpm(backMotor.getVelocity(AngleUnit.RADIANS)));
         robot.sensors.addTelemetry("Launcher ready", isAtSpeed() ? "YES" : "NO");
+        reportTarget();
+    }
+
+    /**
+     * Always on: which basket we'd aim at right now, and why. Drive around and
+     * watch it change, so you can check the choice before pressing X.
+     */
+    private void reportTarget() {
+        if (robot.drive == null) return;
+        Pose here = robot.drive.getPose();
+        String name = robot.sensors.getOurTargetName();
+        robot.sensors.addTelemetry("═══ Target ═══", "");
+        robot.sensors.addTelemetry("Target", "%s  (we're %s, robot y = %.0f\" → %s half)",
+                name, robot.isRed ? "RED" : "BLUE", here.y(), here.y() < 72 ? "audience" : "scoring");
+        double[] spot = hivePosition(name);
+        if (spot == null || Double.isNaN(spot[0]) || Double.isNaN(spot[1])) {
+            robot.sensors.addTelemetry("Target spot", "UNKNOWN (no position in Constants)");
+            return;
+        }
+        robot.sensors.addTelemetry("Target spot", "x %.1f, y %.1f  (%.0f\" away)",
+                spot[0], spot[1], distanceToTarget());
+        robot.sensors.addTelemetry("Face it at", "%.0f°  (robot now %.0f°)",
+                toDegrees360(bearingToTarget()), toDegrees360(here.heading()));
     }
 
     // ============================================================
@@ -190,15 +206,28 @@ public class Launcher extends SubsystemBase {
         this.mode = Mode.IDLE;
         feeding = false;
         linearLaunchSpeed = 0;
+        angularLaunchSpeed = 0;
     }
 
     // ---- Status ----
 
     /** Both wheels within Tunables.LAUNCHER_SPEED_TOLERANCE of target. False when stopped. */
     public boolean isAtSpeed() {
-        if (mode == Mode.IDLE || linearLaunchSpeed <= 0) return false;
-        return nearTarget(frontMotor, linearLaunchSpeed / Constants.FRONT_WHEEL_RADIUS)
-                && nearTarget(backMotor, linearLaunchSpeed / Constants.BACK_WHEEL_RADIUS);
+        double front = wheelTarget(Constants.FRONT_WHEEL_RADIUS);
+        double back = wheelTarget(Constants.BACK_WHEEL_RADIUS);
+        if (mode == Mode.IDLE || front <= 0) return false;
+        return nearTarget(frontMotor, front) && nearTarget(backMotor, back);
+    }
+
+    /**
+     * What one wheel should spin at, rad/s, in whichever unit was set last:
+     * the trigger sets rad/s directly, LaunchDynamic sets m/s (÷ radius).
+     * periodic() and isAtSpeed() both use this, so they can't disagree.
+     */
+    private double wheelTarget(double wheelRadius) {
+        return (speedUnits == SpeedUnits.RADIANS_PER_SECOND)
+                ? angularLaunchSpeed
+                : linearLaunchSpeed / wheelRadius;
     }
 
     // ============================================================
@@ -327,5 +356,11 @@ public class Launcher extends SubsystemBase {
 
     private static double toRpm(double radPerSec) {
         return radPerSec * 60 / (2 * Math.PI);
+    }
+
+    /** Radians → degrees, 0 to 360, for telemetry people can read at a glance. */
+    public static double toDegrees360(double radians) {
+        double deg = Math.toDegrees(radians) % 360;
+        return deg < 0 ? deg + 360 : deg;
     }
 }
