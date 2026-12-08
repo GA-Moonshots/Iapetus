@@ -47,22 +47,22 @@ public class AutoMcAutty extends CommandOpMode {
     public void initialize_loop() {
         // SET, never toggle. This runs hundreds of times a second, so a toggle
         // flips on every loop the button is held and lands wherever it lands.
-        if (gamepad1.x)                    isRed = false;
-        if (gamepad1.b)                    isRed = true;
-        if (gamepad1.y)                    shootFirst = true;
-        if (gamepad1.a)                    shootFirst = false;
-        if (gamepad1.left_bumper)          ;
-        if (gamepad1.right_bumper)         ;
+        if (gamepad1.x)                         isRed = false;
+        if (gamepad1.b)                         isRed = true;
+        if (gamepad1.y)                         shootFirst = true;
+        if (gamepad1.a)                         shootFirst = false;
+        if (gamepad1.leftBumperWasPressed())    startTypeIndex--;
+        if (gamepad1.rightBumperWasPressed())   startTypeIndex++;
         // Rounded to tenths, or three presses of 0.1 show up as 0.30000000000000004.
-        if (gamepad1.dpadUpWasPressed())   autoDelaySecs = Math.round(Math.min(autoDelaySecs + 0.1, 30) * 10) / 10.0;
-        if (gamepad1.dpadDownWasPressed()) autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
+        if (gamepad1.dpadUpWasPressed())        autoDelaySecs = Math.round(Math.min(autoDelaySecs + 0.1, 30) * 10) / 10.0;
+        if (gamepad1.dpadDownWasPressed())      autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
 
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
-        telemetry.addData("Position", facingOpp ? "FACING ENEMIES" : "FACING GOAL");
+        telemetry.addData("Position", StartType.values()[startTypeIndex % StartType.values().length]);
         telemetry.addData("Plan", shootFirst ? "SHOOT, then PARK" : "PARK ONLY (no shooting)");
         telemetry.addData("Delay", "%.1f s", autoDelaySecs);
-        telemetry.addData("Controls", "X = BLUE, B = RED, Y = FACING ENEMIES, A = FACING GOAL");
-        telemetry.addData("Controls", "LEFT BUMPER = SHOOT FIRST, RIGHT BUMPER = PARK ONLY");
+        telemetry.addData("Controls", "X = BLUE, B = RED, Y = SHOOT FIRST, A = PARK ONLY");
+        telemetry.addData("Controls", "LEFT/RIGHT BUMPER = TOGGLE START TYPE");
         telemetry.addData("Controls", "DPAD UP = +0.1 s DELAY, DPAD DOWN = -0.1 s DELAY");
         telemetry.addData("Ready?", "Press START when this looks right");
         telemetry.update();
@@ -98,10 +98,16 @@ public class AutoMcAutty extends CommandOpMode {
      */
     private Pose startingPose() {
         if (isRed) {
-            if (facingOpp) return Constants.RED_START_FACING_OPP;
-            return Constants.RED_START_FACING_FLOWER;
+            switch (startTypeIndex % StartType.values().length) {
+                case 0: return Constants.RED_START_FACING_OPP;
+                case 1: return Constants.RED_START_FACING_FLOWER;
+                default: return Constants.RED_SHOOT_SCORING;
+            }
         }
-        if (facingOpp) return Constants.BLUE_START_FACING_OPP;
-        return Constants.BLUE_START_FACING_FLOWER;
+        switch (startTypeIndex % StartType.values().length) {
+            case 0: return Constants.BLUE_START_FACING_OPP;
+            case 1: return Constants.BLUE_START_FACING_FLOWER;
+            default: return Constants.BLUE_SHOOT_SCORING;
+        }
     }
 }
