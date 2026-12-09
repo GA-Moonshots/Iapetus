@@ -201,6 +201,10 @@ public class Launcher extends SubsystemBase {
         this.mode = mode;
     }
 
+    public Mode mode() {
+        return mode;
+    }
+
     /** Wheels and feed off. Whoever owns the launcher next starts from stopped. */
     public void stopAll() {
         this.mode = Mode.IDLE;
