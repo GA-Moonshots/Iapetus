@@ -107,7 +107,7 @@ public class AutoMcAutty extends CommandOpMode {
         switch (startTypeSlot()) {
             case 0: return Constants.BLUE_START_FACING_OPP;
             case 1: return Constants.BLUE_START_FACING_FLOWER;
-            default: return Constants.BLUE_SHOOT_SCORING;
+            default: return Constants.BLUE_SHOOT_AUDIENCE;
         }
     }
 
