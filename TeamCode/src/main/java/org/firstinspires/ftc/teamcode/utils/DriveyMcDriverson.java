@@ -47,9 +47,9 @@ public class DriveyMcDriverson extends CommandOpMode {
         Pose loaded = robot.startPose;
         Pose now = robot.drive.getPose();
         telemetry.addData("Loaded", "x %.1f, y %.1f, heading %.0f°",
-                loaded.x(), loaded.y(), AngleUnit.normalizeDegrees(loaded.heading()));
+                loaded.x(), loaded.y(), AngleUnit.normalizeDegrees(AngleUnit.RADIANS.toDegrees(loaded.heading())));
         telemetry.addData("Pedro now", "x %.1f, y %.1f, heading %.0f°",
-                now.x(), now.y(), AngleUnit.normalizeDegrees(loaded.heading()));
+                now.x(), now.y(), AngleUnit.normalizeDegrees(AngleUnit.RADIANS.toDegrees(now.heading())));
         telemetry.addData("Status", "Ready. Try not to hit the wall.");
         telemetry.update();
     }

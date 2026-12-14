@@ -49,7 +49,7 @@ not the wiring. AutoTune's **Tests → localization** check does the same thing 
 
 ## 4. Version skew
 
-Ganymede ran SDK 11.1 with Pedro 2. We're on SDK 12.0 with Pedro Pathing 3.0.1, a full rewrite of
+Ganymede ran SDK 11.1 with Pedro 2. We're on SDK 12.0 with Pedro Pathing 3.0.2, a full rewrite of
 the follower and the Pinpoint localizer. If steps 1-3 all pass — sensor
 READY, ticks moving, directions and hand tests right — then what changed is the SDK
 underneath Pedro, not anything in this repo. Note it in [issue-log.md](issue-log.md) before you

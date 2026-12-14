@@ -24,9 +24,9 @@ in `TeamCode/build.gradle`:
 
 ```gradle
 implementation "org.solverslib:core:0.3.6"
-implementation 'com.pedropathing:revhub:3.0.1'
+implementation 'com.pedropathing:revhub:3.0.2'
 implementation 'com.pedropathing:tuning:1.0.0'
-implementation "com.bylazar:fullpanels:1.0.12"
+implementation "com.bylazar:fullpanels:1.0.20"
 ```
 
 Change the number, rebuild, done. No merge, no conflict, nothing to resolve. Latest versions:
