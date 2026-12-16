@@ -55,9 +55,9 @@ public class LaunchManual extends LaunchAbstract {
         }
 
         launcher.setMode(Launcher.Mode.MANUAL);
-        launcher.setLaunchPower(trigger * Tunables.LAUNCHER_MAX_POWER);
-        robot.sensors.addTelemetry("MAX POWER:" , "%.2f", Tunables.LAUNCHER_MAX_POWER);
-        robot.sensors.addTelemetry("Launch power: " ,"%.2f", trigger * Tunables.LAUNCHER_MAX_POWER);
+        launcher.setLaunchPower(trigger * Tunables.LAUNCHER_MAX_MANUAL_POWER);
+        robot.sensors.addTelemetry("MAX POWER:" , "%.2f", Tunables.LAUNCHER_MAX_MANUAL_POWER);
+        robot.sensors.addTelemetry("Launch power: " ,"%.2f", trigger * Tunables.LAUNCHER_MAX_MANUAL_POWER);
         if (player2.wasJustPressed(GamepadKeys.Button.X)) launcher.toggleFeed();
     }
 

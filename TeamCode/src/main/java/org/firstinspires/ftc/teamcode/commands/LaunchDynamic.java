@@ -22,12 +22,14 @@ public class LaunchDynamic extends LaunchAbstract {
 
     private Phase phase;
     private final ElapsedTime phaseTimer = new ElapsedTime();
+    private boolean usingAutoSpeed;
 
     /** Why we picked the speed we did. Reported every loop, not just once. */
     private String speedSource;
 
     public LaunchDynamic(Iapetus robot, double timeoutSeconds) {
         super(robot, timeoutSeconds);
+        usingAutoSpeed = false;
         // Claim the intake too, or IntakeManual (its default command)
         // overwrites the -0.4 feed on the next loop. Not in LaunchAbstract:
         // LaunchManual runs all the time and would lock the intake out.
@@ -52,7 +54,7 @@ public class LaunchDynamic extends LaunchAbstract {
                 // Lock the speed in once; the robot isn't moving while it shoots.
                 double velocity = chooseSpeed();
                 if (velocity > 0 && !Double.isInfinite(velocity)) {
-                    launcher.setLaunchSpeed(velocity, false);
+                    launcher.setLaunchSpeed(velocity, usingAutoSpeed);
                     phase = Phase.SPINNING_UP;
                     phaseTimer.reset();
                 }
@@ -100,7 +102,8 @@ public class LaunchDynamic extends LaunchAbstract {
     private double chooseSpeed() {
         if (robot.mode == Iapetus.Mode.AUTONOMOUS) {
             speedSource = "AUTO_LAUNCH_SPEED";
-            return Launcher.maxLaunchSpeed(false);
+            usingAutoSpeed = true;
+            return Launcher.powerToLaunchSpeed(Tunables.LAUNCHER_AUTO_POWER);
         }
 
         String from;
@@ -122,6 +125,7 @@ public class LaunchDynamic extends LaunchAbstract {
             }
         }
         speedSource = "no " + from + " range, AUTO_LAUNCH_SPEED";
-        return Tunables.AUTO_LAUNCH_SPEED;
+        usingAutoSpeed = true;
+        return Launcher.powerToLaunchSpeed(Tunables.LAUNCHER_AUTO_POWER);
     }
 }

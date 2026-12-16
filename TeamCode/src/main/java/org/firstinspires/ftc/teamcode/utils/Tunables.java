@@ -65,13 +65,17 @@ public class Tunables {
     // ---- Launcher / Intake ----
 
     /** Maximum allowed launcher power. */
-    public static double LAUNCHER_MAX_POWER = 0.69;
+    public static double LAUNCHER_MAX_POWER = 0.8;
+
+    public static double LAUNCHER_MAX_MANUAL_POWER = 0.69;
+
+    public static double LAUNCHER_AUTO_POWER = 0.72;
 
     /** Maximum allowed intake power. */
     public static double INTAKE_MAX_POWER = 0.8;
 
     /** Auto: minimum spin-up before feeding, even if the wheels report ready. */
-    public static int LAUNCHER_FEED_SERVO_WAIT_MS = 400;
+    public static int LAUNCHER_FEED_SERVO_WAIT_MS = 1000;
 
     /** Auto: feed anyway after this long, in case the wheels never quite reach target. */
     public static int LAUNCHER_SPINUP_MAX_MS = 1500;
@@ -80,7 +84,7 @@ public class Tunables {
     public static int LAUNCHER_FEED_SERVO_DURATION_MS = 2000;
 
     /** "At speed" = each wheel within this fraction of its target (0.10 = 10%). */
-    public static double LAUNCHER_SPEED_TOLERANCE = 0.05;
+    public static double LAUNCHER_SPEED_TOLERANCE = 0.02;
 
     /**
      * Auto shot speed, m/s. Auto shoots from the same spots every time, so one
