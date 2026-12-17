@@ -73,5 +73,5 @@ dependencies {
     implementation 'com.pedropathing:tuning:1.0.0'
 
     // Panels
-    implementation "com.bylazar:fullpanels:1.0.20"
+    implementation "com.bylazar:fullpanels:1.0.21"
 }
