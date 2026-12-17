@@ -6,6 +6,26 @@ Format: `## YYYY-MM-DD — title`, then what broke, why, and the fix.
 
 ---
 
+## 2026-12-17 — Auto sometimes handed teleop (0, 0)
+
+**Auto parked fine, then teleop started at (0, 0).** Seen on red FACING_FLOWER, but nothing in the
+cause depends on the route: it's down to the instant auto gets stopped.
+
+Stopping an OpMode interrupts its thread. If that lands before or during the loop's Pinpoint read,
+the SDK doesn't throw; it returns a buffer of zeros (`TimestampedI2cData.makeFakeData()`). On
+Pinpoint firmware 3 and up, the driver only rejects position jumps over 5 m, so zeros pass as a real
+pose. That was the last loop, so `AutoMcAutty.end()` saved (0, 0) with a fresh timestamp and teleop
+believed it. Re-applying the pose at teleop START (2026-12-08) couldn't help: the saved pose was
+already wrong.
+
+**Fix:** `PedroDrive.getLastRealPose()` skips failed reads, and `AutoMcAutty.end()` saves that.
+Found by reading the SDK 12.0 source, not yet reproduced on the robot.
+
+**How to tell:** teleop's init screen shows "Loaded". If that says 0, 0, auto saved it wrong. If
+"Loaded" is right and the pose goes to 0, 0 after START, the problem is on the teleop side.
+
+**The habit:** in `end()`, don't trust a sensor reading from the last loop.
+
 ## 2026-11-16 — The SDK's sample tags passed as fixed field tags
 
 **Camera Calibration turned on `TAG_LOCALIZATION` in a season with no fixed tags, and left it on.**

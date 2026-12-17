@@ -84,11 +84,12 @@ public class AutoMcAutty extends CommandOpMode {
      * saying where we ended up and which alliance we're on — otherwise
      * field-centric drive starts from a guess. See PersistentPoseManager.
      * Skipped if auto never started: there's nothing true to hand over.
+     * Not getPose(): the stop itself can make that read (0, 0).
      */
     @Override
     public void end() {
         if (started) {
-            PersistentPoseManager.save(robot.drive.getPose(), robot.isRed);
+            PersistentPoseManager.save(robot.drive.getLastRealPose(), robot.isRed);
         }
     }
 

@@ -111,6 +111,9 @@ public class PedroDrive extends SubsystemBase {
     private static final long POSE_HISTORY_NANOS = 500_000_000L;
     private final ArrayDeque<Stamped> poseHistory = new ArrayDeque<>();
 
+    /** The last pose the Pinpoint really reported. See getLastRealPose(). */
+    private Pose lastRealPose;
+
     private static final class Stamped {
         final long nanos;
         final Pose pose;
@@ -141,6 +144,7 @@ public class PedroDrive extends SubsystemBase {
         // Motors, directions, and brake mode all come from Constants.drivetrainConfig.
         follower = Constants.createFollower(robot.hardwareMap);
         follower.setPose(startPose);
+        lastRealPose = startPose;
 
         // ============ Dashboard ============
         try {
@@ -223,9 +227,20 @@ public class PedroDrive extends SubsystemBase {
         return follower.pose();
     }
 
+    /**
+     * Where we are, ignoring failed sensor reads. Use this in an OpMode's end().
+     *
+     * Pressing STOP can cut off a Pinpoint read halfway. The SDK then returns
+     * all zeros instead of an error, so getPose() says (0, 0) in end().
+     */
+    public Pose getLastRealPose() {
+        return lastRealPose;
+    }
+
     /** Teleport the robot's *belief* about where it is (e.g. after an AprilTag fix). */
     public void setPose(Pose newPose) {
         follower.setPose(newPose);
+        lastRealPose = newPose;
         poseHistory.clear();   // the old poses were in a frame we just left
     }
 
@@ -394,7 +409,12 @@ public class PedroDrive extends SubsystemBase {
     /** Remember where we are and when, every loop. Anything older than POSE_HISTORY_NANOS goes. */
     private void rememberPose() {
         long now = System.nanoTime();
-        poseHistory.addLast(new Stamped(now, getPose()));
+        Pose here = getPose();
+        // Exactly (0, 0) is a failed read: our centre can't be in the field's corner.
+        boolean failedRead = here.x() == 0 && here.y() == 0;
+        if (isSane(here) && !failedRead) lastRealPose = here;
+
+        poseHistory.addLast(new Stamped(now, here));
         while (now - poseHistory.peekFirst().nanos > POSE_HISTORY_NANOS) poseHistory.removeFirst();
     }
 
