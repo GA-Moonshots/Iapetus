@@ -81,7 +81,7 @@ public class Tunables {
     public static int LAUNCHER_SPINUP_MAX_MS = 1500;
 
     /** Auto: how long the feed servos run. Must be long enough to empty every preload. */
-    public static int LAUNCHER_FEED_SERVO_DURATION_MS = 2000;
+    public static int LAUNCHER_FEED_SERVO_DURATION_MS = 1000;
 
     /** "At speed" = each wheel within this fraction of its target (0.10 = 10%). */
     public static double LAUNCHER_SPEED_TOLERANCE = 0.02;

@@ -47,10 +47,10 @@ public class AutoMcAutty extends CommandOpMode {
     public void initialize_loop() {
         // SET, never toggle. This runs hundreds of times a second, so a toggle
         // flips on every loop the button is held and lands wherever it lands.
-        if (gamepad1.x)                         isRed = false;
-        if (gamepad1.b)                         isRed = true;
-        if (gamepad1.y)                         shootFirst = true;
-        if (gamepad1.a)                         shootFirst = false;
+        if (gamepad1.xWasPressed())                         isRed = false;
+        if (gamepad1.bWasPressed())                         isRed = true;
+        if (gamepad1.yWasPressed())                         shootFirst = true;
+        if (gamepad1.aWasPressed())                         shootFirst = false;
         if (gamepad1.leftBumperWasPressed())    startTypeIndex--;
         if (gamepad1.rightBumperWasPressed())   startTypeIndex++;
         // Rounded to tenths, or three presses of 0.1 show up as 0.30000000000000004.
