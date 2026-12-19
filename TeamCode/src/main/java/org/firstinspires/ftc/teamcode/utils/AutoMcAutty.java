@@ -47,15 +47,15 @@ public class AutoMcAutty extends CommandOpMode {
     public void initialize_loop() {
         // SET, never toggle. This runs hundreds of times a second, so a toggle
         // flips on every loop the button is held and lands wherever it lands.
-        if (gamepad1.xWasPressed())                         isRed = false;
-        if (gamepad1.bWasPressed())                         isRed = true;
-        if (gamepad1.yWasPressed())                         shootFirst = true;
-        if (gamepad1.aWasPressed())                         shootFirst = false;
+        if (gamepad1.xWasPressed())             isRed = false;
+        if (gamepad1.bWasPressed())             isRed = true;
+        if (gamepad1.yWasPressed())             shootFirst = true;
+        if (gamepad1.aWasPressed())             shootFirst = false;
         if (gamepad1.leftBumperWasPressed())    startTypeIndex--;
         if (gamepad1.rightBumperWasPressed())   startTypeIndex++;
         // Rounded to tenths, or three presses of 0.1 show up as 0.30000000000000004.
-        if (gamepad1.dpadUpWasPressed())        autoDelaySecs = Math.round(Math.min(autoDelaySecs + 0.1, 30) * 10) / 10.0;
-        if (gamepad1.dpadDownWasPressed())      autoDelaySecs = Math.round(Math.max(autoDelaySecs - 0.1, 0) * 10) / 10.0;
+        if (gamepad1.dpadUpWasPressed())        autoDelaySecs = Math.round(Math.min(autoDelaySecs + 1, 30));
+        if (gamepad1.dpadDownWasPressed())      autoDelaySecs = Math.round(Math.max(autoDelaySecs - 1, 0));
 
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
         telemetry.addData("Position", StartType.values()[startTypeSlot()]);
@@ -63,7 +63,7 @@ public class AutoMcAutty extends CommandOpMode {
         telemetry.addData("Delay", "%.1f s", autoDelaySecs);
         telemetry.addData("Controls", "X = BLUE, B = RED, Y = SHOOT FIRST, A = PARK ONLY");
         telemetry.addData("Controls", "LEFT/RIGHT BUMPER = TOGGLE START TYPE");
-        telemetry.addData("Controls", "DPAD UP = +0.1 s DELAY, DPAD DOWN = -0.1 s DELAY");
+        telemetry.addData("Controls", "DPAD UP = +1 s DELAY, DPAD DOWN = -1 s DELAY");
         telemetry.addData("Ready?", "Press START when this looks right");
         telemetry.update();
     }

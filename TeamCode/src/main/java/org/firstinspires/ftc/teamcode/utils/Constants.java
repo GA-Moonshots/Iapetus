@@ -291,10 +291,11 @@ public class Constants {
     public static final Pose BLUE_START_FACING_OPP = new Pose(144 - ROBOT_HALF_LENGTH, 120, Math.toRadians(180));
     public static final Pose BLUE_START_FACING_FLOWER = new Pose(96, 144 - ROBOT_HALF_LENGTH, Math.toRadians(-90));
 
+    // PARK_FARs are hotfixed for the Hathaway Brown competition 12/19. Revert afterwards.
     public static final Pose RED_PARK_CLOSE = new Pose(ROBOT_HALF_LENGTH, 96, Math.toRadians(0));
-    public static final Pose RED_PARK_FAR = new Pose(ROBOT_HALF_LENGTH, 120, Math.toRadians(0));
+    public static final Pose RED_PARK_FAR = new Pose(ROBOT_HALF_LENGTH, 116, Math.toRadians(0));
     public static final Pose BLUE_PARK_CLOSE = new Pose(144 - ROBOT_HALF_LENGTH, 48, Math.toRadians(180));
-    public static final Pose BLUE_PARK_FAR = new Pose(144 - ROBOT_HALF_LENGTH, 24, Math.toRadians(180));
+    public static final Pose BLUE_PARK_FAR = new Pose(144 - ROBOT_HALF_LENGTH, 28, Math.toRadians(180));
 
     public static final Pose CENTER = new Pose(72, 72);
     public static final Pose UP = new Pose(72, 114);

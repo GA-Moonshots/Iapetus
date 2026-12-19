@@ -306,7 +306,7 @@ public class Iapetus extends Robot {
                     new DriveToPose(this, Constants.RED_SHOOT_AUDIENCE, 3),
                     new LaunchDynamic(this, 5));
             park = new SequentialCommandGroup(
-                    new DriveToPose(this, Constants.RED_ALLEYWAY_SCORING, 3),
+                    new DriveToPose(this, Constants.RED_ALLEYWAY_SCORING, 7),
                     new DriveToPose(this, Constants.RED_PARK_FAR, 3));
         } else if (startPoseIs(Constants.RED_SHOOT_SCORING)) {
             // Red Near Park
@@ -328,7 +328,7 @@ public class Iapetus extends Robot {
                     new DriveToPose(this, Constants.BLUE_SHOOT_SCORING, 3),
                     new LaunchDynamic(this, 5));
             park = new SequentialCommandGroup(
-                    new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 3),
+                    new DriveToPose(this, Constants.BLUE_ALLEYWAY_AUDIENCE, 7),
                     new DriveToPose(this, Constants.BLUE_PARK_FAR, 3));
         } else {
             // Blue Near Park
